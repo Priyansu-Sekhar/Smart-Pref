@@ -44,7 +44,7 @@ export default function Login() {
   };
 
   const inputClass =
-    'w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F4F4F4] dark:bg-[#1F2230] border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#EA7332]/35 transition';
+    'w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F4F4F4] dark:bg-[#1F2230] border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#16A34A]/35 transition';
 
   return (
     <EditorialAuthLayout
@@ -113,7 +113,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 mt-1 rounded-2xl bg-[#EA7332] hover:bg-[#D96324] text-white font-bold text-sm shadow-sm shadow-[#EA7332]/25 transition flex items-center justify-center gap-2 disabled:opacity-70"
+          className="w-full py-3.5 mt-1 rounded-2xl bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm shadow-sm shadow-[#16A34A]/25 transition flex items-center justify-center gap-2 disabled:opacity-70"
         >
           {isLoading ? (
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -145,7 +145,7 @@ export default function Login() {
         <Link
           to="/register"
           state={location.state}
-          className="font-bold text-[#111215] dark:text-white hover:text-[#EA7332] dark:hover:text-[#EA7332] transition"
+          className="font-bold text-[#111215] dark:text-white hover:text-[#16A34A] dark:hover:text-[#16A34A] transition"
         >
           Sign Up
         </Link>

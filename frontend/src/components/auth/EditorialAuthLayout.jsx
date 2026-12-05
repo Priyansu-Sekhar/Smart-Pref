@@ -17,7 +17,7 @@ export default function EditorialAuthLayout({
         {/* Top Bar */}
         <div className="relative z-20 flex items-center justify-between">
           <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <span className="relative w-7 h-7 rounded-full bg-[#EA7332] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <span className="relative w-7 h-7 rounded-full bg-[#16A34A] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
               <span className="w-3.5 h-3.5 rounded-full bg-[#FAF9F6] dark:bg-[#111218] translate-x-[1px] -translate-y-[1px]" />
             </span>
             <span className="font-extrabold text-lg tracking-tight text-[#111215] dark:text-white">
@@ -73,7 +73,7 @@ export default function EditorialAuthLayout({
           <path d="M106 118 L146 154 L136 164 L96 122 Z" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M150 154 L166 152 L172 162 L152 162 Z" fill="#111215" />
           <path d="M135 162 L148 164 L145 178 L131 171 Z" fill="#111215" />
-          <path d="M126 98 L154 98 L166 70 L172 72 L158 103 L126 103 Z" fill="#EA7332" stroke="#1F2937" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M126 98 L154 98 L166 70 L172 72 L158 103 L126 103 Z" fill="#16A34A" stroke="#1F2937" strokeWidth="1.3" strokeLinejoin="round" />
         </svg>
 
         {/* Right Editorial Vector Illustration (Rising Prediction Columns) */}
