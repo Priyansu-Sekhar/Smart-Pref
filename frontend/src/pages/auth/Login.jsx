@@ -104,10 +104,10 @@ export default function Login() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setParallax({ x: 0, y: 0 })}
-      className="min-h-screen relative flex flex-col items-center justify-start pt-6 sm:pt-10 pb-52 sm:pb-64 md:pb-72 bg-white dark:bg-[#090A0D] overflow-x-hidden px-4 transition-colors"
+      className="min-h-screen relative flex flex-col items-center justify-start pt-5 sm:pt-8 pb-28 sm:pb-36 md:pb-40 bg-white dark:bg-[#090A0D] overflow-hidden px-4 transition-colors"
     >
-      {/* Living Pixel-Art Study Room Panorama (raised slightly, bottom overflow hidden + smoky/blurry left & right edges) */}
-      <div className="absolute inset-x-0 bottom-8 sm:bottom-12 md:bottom-14 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-transparent dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-transparent">
+      {/* Living Pixel-Art Study Room Panorama (flush bottom, bottom overflow hidden + smoky/blurry left & right edges) */}
+      <div className="absolute inset-x-0 bottom-0 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-transparent dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-transparent">
         <div
           className="relative w-full max-w-[1400px] aspect-[1000/267] overflow-hidden transition-transform duration-300 ease-out"
           style={{
@@ -116,7 +116,7 @@ export default function Login() {
               : 'none',
           }}
         >
-          {/* Natural 1000x300 aspect overflows bottom 33px and is clipped cleanly by overflow-hidden */}
+          {/* Cropped bottom (~11% clipped cleanly below floor line) */}
           <img
             src={`${import.meta.env.BASE_URL}signin_pixel_room.png`}
             alt="Interactive pixel-art study desk room"
