@@ -62,6 +62,13 @@ CREATE INDEX IF NOT EXISTS idx_courses_user_updated ON courses(user_id, updated_
 CREATE TABLE IF NOT EXISTS profile_bento (
     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     prefs_json JSONB NOT NULL DEFAULT '{}'::jsonb,
-    pinned BOOLEAN NOT NULL DEFAULT FALSE,
+    pinned INTEGER NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Lock down Supabase PostgREST Data API access while keeping direct postgres role access
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE predictions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE courses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE profile_bento ENABLE ROW LEVEL SECURITY;

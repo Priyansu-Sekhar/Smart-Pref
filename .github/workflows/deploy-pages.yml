@@ -38,6 +38,7 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: /Smart-Pref/
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build
 
       - name: Add SPA fallback for GitHub Pages

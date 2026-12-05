@@ -13,10 +13,37 @@ from typing import Any, Iterable, Optional
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+def _load_local_env() -> None:
+    """Load key=value pairs from backend/.env if present without overriding existing env vars."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.isfile(env_path):
+        return
+    with open(env_path, "r", encoding="utf-8") as fh:
+        for raw_line in fh:
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                value = value[1:-1]
+            if key:
+                os.environ.setdefault(key, value)
+
+
+_load_local_env()
+
+
 def _resolve_database_url() -> str:
     raw = (os.getenv("DATABASE_URL") or "").strip()
     if raw.startswith("postgres://"):
         raw = "postgresql://" + raw[len("postgres://") :]
+    if raw.startswith("postgresql://") and "sslmode=" not in raw:
+        is_local = any(host in raw for host in ("@localhost", "@127.0.0.1"))
+        if not is_local:
+            separator = "&" if "?" in raw else "?"
+            raw = f"{raw}{separator}sslmode=require"
     return raw
 
 
@@ -40,7 +67,7 @@ def _connect_postgres(database_url: str):
         import psycopg
         from psycopg.rows import dict_row
 
-        return psycopg.connect(database_url, row_factory=dict_row), "psycopg"
+        return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None), "psycopg"
     except ImportError:
         try:
             import psycopg2
@@ -205,6 +232,11 @@ def init_db() -> None:
                     updated_at TEXT NOT NULL
                 )
                 """,
+                "ALTER TABLE users ENABLE ROW LEVEL SECURITY",
+                "ALTER TABLE sessions ENABLE ROW LEVEL SECURITY",
+                "ALTER TABLE predictions ENABLE ROW LEVEL SECURITY",
+                "ALTER TABLE courses ENABLE ROW LEVEL SECURITY",
+                "ALTER TABLE profile_bento ENABLE ROW LEVEL SECURITY",
             ]
         else:
             statements = [

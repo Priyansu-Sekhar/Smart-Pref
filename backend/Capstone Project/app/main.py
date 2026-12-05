@@ -55,7 +55,7 @@ app = FastAPI(
 # ─────────────────────────────────────────────────────
 raw_origins = os.getenv(
     "ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000",
+    "https://priyansu-sekhar.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000",
 )
 allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
