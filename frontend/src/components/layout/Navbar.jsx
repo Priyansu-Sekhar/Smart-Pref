@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { checkApiHealth } from '../../services/api';
 import { storage } from '../../services/storage';
+import { resolveAvatarSrc } from '../../utils/avatars';
 import { Mail, Bell, Moon, Sun, CheckCircle2, LogOut } from 'lucide-react';
 
 export default function Navbar() {
@@ -111,7 +112,7 @@ export default function Navbar() {
         <Link to="/profile" className="flex items-center gap-2.5 pl-1 group">
           {bentoAvatar?.avatarMode !== 'initials' && !avatarError ? (
             <img
-              src={bentoAvatar?.avatarUrl || `${import.meta.env.BASE_URL}student_3d_avatar_hires.jpg`}
+              src={resolveAvatarSrc(bentoAvatar?.avatarUrl)}
               alt={user?.name || 'Student Avatar'}
               onError={() => setAvatarError(true)}
               className={`w-9 h-9 rounded-full object-cover object-top border-2 border-white dark:border-gray-800 shadow-sm group-hover:scale-105 transition ${
