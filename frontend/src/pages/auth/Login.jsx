@@ -55,22 +55,24 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-center bg-white dark:bg-[#090A0D] overflow-hidden px-4 py-10 transition-colors">
-      {/* Atmospheric Sunlit Alpine Meadow Backdrop */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62vh] min-h-[420px] flex justify-center overflow-hidden">
+    <div className="min-h-screen relative flex flex-col items-center justify-start pt-8 sm:pt-12 pb-44 sm:pb-60 md:pb-72 bg-white dark:bg-[#090A0D] overflow-hidden px-4 transition-colors">
+      {/* Pixel-Art Study Room Panorama Backdrop */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#BDD0D6]/55 to-[#BDD0D6] dark:from-[#090A0D] dark:via-[#141A21]/60 dark:to-[#141A21]">
         <img
-          src={`${import.meta.env.BASE_URL}signin_valley_bg.jpg`}
+          src={`${import.meta.env.BASE_URL}signin_pixel_room.png`}
           alt=""
-          className="w-full max-w-[1280px] h-full object-cover object-bottom select-none dark:opacity-40"
+          style={{ imageRendering: 'pixelated' }}
+          className="w-full max-w-[1440px] h-auto min-h-[220px] sm:min-h-[260px] object-cover sm:object-contain object-bottom select-none dark:opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/35 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/55 dark:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white/90 to-transparent dark:from-[#090A0D]/90 dark:to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-24 sm:h-32 bg-gradient-to-b from-white via-white/70 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/75 dark:to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-10 sm:w-24 bg-gradient-to-r from-white/90 to-transparent dark:from-[#090A0D]/90 dark:to-transparent" />
+        <div className="absolute inset-y-0 right-0 w-10 sm:w-24 bg-gradient-to-l from-white/90 to-transparent dark:from-[#090A0D]/90 dark:to-transparent" />
       </div>
 
       {/* Centered Stacked Glassmorphic Cards */}
-      <div className="relative z-10 w-full max-w-[460px] -mt-10 sm:-mt-16 space-y-3">
+      <div className="relative z-10 w-full max-w-[460px] space-y-3">
         {/* Upper Primary Sign-In Card */}
-        <div className="bg-white/92 dark:bg-[#13151C]/90 backdrop-blur-xl rounded-[24px] px-6 py-7 sm:px-8 sm:py-8 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.08)] border border-white/80 dark:border-white/10 text-center">
+        <div className="   px-6 py-7 sm:px-8 sm:py-8 text-center">
           <Link
             to="/"
             className="w-10 h-10 mx-auto rounded-full bg-[#111215] dark:bg-white text-white dark:text-[#111215] flex items-center justify-center shadow-sm hover:scale-105 transition"
