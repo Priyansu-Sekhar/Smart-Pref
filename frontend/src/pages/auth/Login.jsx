@@ -104,10 +104,10 @@ export default function Login() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setParallax({ x: 0, y: 0 })}
-      className="min-h-screen relative flex flex-col items-center justify-start pt-8 sm:pt-12 pb-44 sm:pb-56 md:pb-64 bg-white dark:bg-[#090A0D] overflow-hidden px-4 transition-colors"
+      className="min-h-screen relative flex flex-col items-center justify-start pt-6 sm:pt-10 pb-52 sm:pb-64 md:pb-72 bg-white dark:bg-[#090A0D] overflow-hidden px-4 transition-colors"
     >
-      {/* Living Pixel-Art Study Room Panorama (cropped from bottom + smoky/blurry left & right edges) */}
-      <div className="absolute inset-x-0 bottom-0 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-[#B8CCD2] dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-[#141B22]">
+      {/* Living Pixel-Art Study Room Panorama (raised slightly, cropped bottom + smoky/blurry left & right edges) */}
+      <div className="absolute inset-x-0 bottom-8 sm:bottom-12 md:bottom-14 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-white dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-[#090A0D]">
         <div
           className="relative w-full max-w-[1400px] aspect-[1000/268] overflow-hidden transition-transform duration-300 ease-out"
           style={{
@@ -271,6 +271,9 @@ export default function Login() {
             sceneAnimated ? 'animate-smoke-right' : ''
           }`}
         />
+
+        {/* Bottom Atmospheric Mist Blend */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 sm:h-14 bg-gradient-to-t from-white via-white/75 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/80 dark:to-transparent" />
       </div>
 
       {/* Live Scene Feedback Pill + Motion Toggle */}
