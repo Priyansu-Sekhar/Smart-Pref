@@ -13,12 +13,16 @@ import {
   BookOpen,
   Calendar,
   Eye,
-  EyeOff
+  EyeOff,
+  ChevronDown,
+  Sparkles,
+  Activity,
 } from 'lucide-react';
 
 export default function Register() {
   const [step, setStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
+  const [showTrackInfo, setShowTrackInfo] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -26,12 +30,12 @@ export default function Register() {
     confirmPassword: '',
     age: '20',
     major: 'STEM',
-    currentYear: '2nd Year'
+    currentYear: '2nd Year',
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { register } = useAuth();
+  const { register, loginAsDemo } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget = location.state?.from?.pathname || '/dashboard';
@@ -47,30 +51,51 @@ export default function Register() {
 
   const strength = getPasswordStrength(formData.password);
   const strengthLabels = ['Too Weak', 'Weak', 'Fair', 'Good', 'Strong'];
-  const strengthColors = ['bg-danger-500', 'bg-orange-500', 'bg-warning-500', 'bg-blue-500', 'bg-accent-500'];
+  const strengthColors = [
+    'bg-red-500',
+    'bg-orange-500',
+    'bg-amber-500',
+    'bg-blue-500',
+    'bg-[#84CC16]',
+  ];
+
+  const validateStep1 = () => {
+    if (!formData.fullName.trim()) {
+      setError('Please provide your full name.');
+      return false;
+    }
+    if (!formData.email.includes('@')) {
+      setError('Please provide a valid university or personal email.');
+      return false;
+    }
+    if (formData.password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return false;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match.');
+      return false;
+    }
+    return true;
+  };
 
   const handleStep1Next = (e) => {
     e.preventDefault();
     setError('');
+    if (validateStep1()) {
+      setStep(2);
+    }
+  };
 
-    if (!formData.fullName.trim()) {
-      setError('Please provide your full name.');
+  const handleTabClick = (targetStep) => {
+    setError('');
+    if (targetStep === 1) {
+      setStep(1);
       return;
     }
-    if (!formData.email.includes('@')) {
-      setError('Please provide a valid university or personal email.');
-      return;
+    if (validateStep1()) {
+      setStep(2);
     }
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long.');
-      return;
-    }
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    setStep(2);
   };
 
   const handleFinalSubmit = async (e) => {
@@ -99,197 +124,245 @@ export default function Register() {
       confetti({
         particleCount: 80,
         spread: 70,
-        origin: { y: 0.6 }
+        origin: { y: 0.6 },
       });
     } catch {}
 
     navigate(redirectTarget, { replace: true });
   };
 
+  const handleQuickExplore = (targetPath) => {
+    loginAsDemo();
+    navigate(targetPath, { replace: true });
+  };
+
   return (
-    <div className="min-h-screen flex bg-gray-50 dark:bg-primary-900 transition-colors">
-      {/* Left Brand Panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white p-12 flex-col justify-between relative overflow-hidden">
-        <div>
-          <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center text-white shadow-md">
-              <GraduationCap className="w-6 h-6" />
+    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#090A0D] p-4 sm:p-8 transition-colors">
+      <div className="w-full max-w-[1040px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left Feature / Welcome Card */}
+        <div className="lg:col-span-6 bg-[#F2F4F7] dark:bg-[#13151C] rounded-[24px] p-6 sm:p-10 flex flex-col items-center justify-between text-center min-h-[340px] lg:min-h-[600px] relative overflow-hidden border border-black/[0.03] dark:border-white/[0.06]">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 self-start z-10 group"
+            aria-label="Back to Smart-Perf Home"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#A3E635]/25 text-[#4D7C0F] dark:text-[#A3E635] flex items-center justify-center group-hover:scale-105 transition">
+              <GraduationCap className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-2xl tracking-tight text-white">
-              Smart-Perf° <span className="text-primary-300 text-xs px-1.5 py-0.5 rounded-md bg-primary-800 font-bold">AI</span>
+            <span className="text-sm font-extrabold tracking-tight text-[#111215] dark:text-white">
+              Smart-Perf°
             </span>
           </Link>
 
-          <div className="mt-20 space-y-4 max-w-md">
-            <h2 className="text-4xl font-extrabold leading-tight">
-              Join thousands of students predicting smarter.
+          <div className="flex-1 flex flex-col items-center justify-center py-4 w-full">
+            <img
+              src={`${import.meta.env.BASE_URL}signup_3d_cube.jpg`}
+              alt="Smart-Perf AI academic forecasting cube"
+              className="w-full max-w-[260px] sm:max-w-[300px] object-contain select-none mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+            />
+
+            <h2 className="mt-4 text-xl sm:text-2xl font-extrabold tracking-tight text-[#111215] dark:text-white">
+              Join{' '}
+              <span className="text-[#78C814] dark:text-[#A3E635]">
+                Smart-Perf° AI
+              </span>{' '}
+              grade forecasting
             </h2>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              Create your Smart-Perf° profile to track simulated grades, calibrate study routines, and store prediction history under your own credentials.
-            </p>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md max-w-sm">
-          <p className="text-xs text-primary-300 uppercase tracking-widest font-bold mb-1">
-            2-Step Simple Onboarding
-          </p>
-          <p className="text-sm text-gray-200">
-            Step 1: Security & Identity · Step 2: Academic Profile
-          </p>
-        </div>
-
-        <div className="text-xs text-gray-400">
-          © {new Date().getFullYear()} Smart-Perf° AI. All rights reserved.
-        </div>
-      </div>
-
-      {/* Right Form Panel */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md space-y-6 bg-white dark:bg-primary-800/90 border border-gray-200 dark:border-gray-700/60 rounded-3xl p-8 sm:p-10 shadow-xl">
-          <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-              <span>Step {step} of 2</span>
-              <span>{step === 1 ? 'Personal Info' : 'Academic Profile'}</span>
-            </div>
-            <div className="h-2 w-full bg-gray-100 dark:bg-primary-900 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-primary-500 transition-all duration-300 ease-out rounded-full"
-                style={{ width: step === 1 ? '50%' : '100%' }}
-              />
-            </div>
           </div>
 
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
-              Create your account
+          {/* 3-Column Benchmark Card */}
+          <div className="w-full max-w-[430px] bg-white dark:bg-[#1A1D27] border border-gray-100 dark:border-white/[0.06] rounded-2xl p-4 sm:p-5 grid grid-cols-3 divide-x divide-gray-100 dark:divide-white/[0.06] shadow-[0_6px_24px_-8px_rgba(0,0,0,0.06)] z-10">
+            <div className="px-2">
+              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                0.931 R²
+              </p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
+                RandomForest Fit
+              </p>
+            </div>
+            <div className="px-2">
+              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                7 Tiers
+              </p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
+                O–F Grade Scale
+              </p>
+            </div>
+            <div className="px-2">
+              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                1,000+
+              </p>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
+                Student Profiles
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Create an Account Form Column */}
+        <div className="lg:col-span-6 w-full max-w-[380px] mx-auto space-y-5 py-2">
+          <div className="space-y-3">
+            <h1 className="text-[28px] sm:text-[32px] leading-tight font-extrabold tracking-tight text-[#111215] dark:text-white">
+              Create an Account
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-              {step === 1 ? 'Enter your name, university email, and password' : 'Tell us about your academic track'}
-            </p>
+
+            {/* Clean Step Tab Bar */}
+            <div className="flex items-center gap-5 text-sm">
+              <button
+                type="button"
+                onClick={() => handleTabClick(1)}
+                className={`font-bold transition pb-1 border-b-2 ${
+                  step === 1
+                    ? 'text-[#111215] dark:text-white border-[#111215] dark:border-[#A3E635]'
+                    : 'text-gray-400 dark:text-gray-500 border-transparent hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
+              >
+                Account
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabClick(2)}
+                className={`font-bold transition pb-1 border-b-2 ${
+                  step === 2
+                    ? 'text-[#111215] dark:text-white border-[#111215] dark:border-[#A3E635]'
+                    : 'text-gray-400 dark:text-gray-500 border-transparent hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
+              >
+                Academic Track
+              </button>
+            </div>
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-xl bg-danger-100 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-danger-600 dark:text-red-300 text-xs font-semibold">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 text-xs font-semibold">
               {error}
             </div>
           )}
 
           {step === 1 ? (
-            <form onSubmit={handleStep1Next} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    type="text"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    placeholder="Jordan Taylor"
-                    autoComplete="name"
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    required
-                  />
-                </div>
+            <form onSubmit={handleStep1Next} className="space-y-3.5">
+              <div className="relative">
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type="text"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  placeholder="Full Name (e.g. Jordan Taylor)"
+                  autoComplete="name"
+                  aria-label="Full Name"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
+              </div>
+
+              <div className="relative">
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="Please enter university email"
+                  autoComplete="email"
+                  aria-label="Email Address"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Email Address
-                </label>
                 <div className="relative">
-                  <Mail className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="you@university.edu"
-                    autoComplete="email"
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="Minimum 6 characters"
+                    placeholder="Password (min. 6 characters)"
                     autoComplete="new-password"
-                    className="w-full pl-11 pr-11 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    aria-label="Password"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
                   >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
 
-                {/* Password strength bar */}
-                <div className="mt-2 space-y-1">
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[1, 2, 3, 4].map((seg) => (
-                      <div
-                        key={seg}
-                        className={`h-1.5 rounded-full transition-colors ${
-                          strength >= seg ? strengthColors[strength] : 'bg-gray-200 dark:bg-gray-700'
-                        }`}
-                      />
-                    ))}
+                {formData.password && (
+                  <div className="mt-2 space-y-1">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[1, 2, 3, 4].map((seg) => (
+                        <div
+                          key={seg}
+                          className={`h-1 rounded-full transition-colors ${
+                            strength >= seg ? strengthColors[strength] : 'bg-gray-200 dark:bg-gray-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[11px] text-gray-400">
+                      <span>Password strength</span>
+                      <span className="font-semibold text-gray-600 dark:text-gray-300">
+                        {strengthLabels[strength]}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-[11px] text-gray-400">
-                    <span>Security rating:</span>
-                    <span className="font-semibold text-gray-700 dark:text-gray-300">
-                      {formData.password ? strengthLabels[strength] : 'Enter password'}
-                    </span>
-                  </div>
-                </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={formData.confirmPassword}
+                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  placeholder="Confirm password"
+                  autoComplete="new-password"
+                  aria-label="Confirm Password"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                    placeholder="Re-enter your password"
-                    autoComplete="new-password"
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    required
+                <button
+                  type="button"
+                  onClick={() => setShowTrackInfo(!showTrackInfo)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#111215] dark:hover:text-white transition"
+                >
+                  <span>Academic calibration details</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showTrackInfo ? 'rotate-180' : ''}`}
                   />
-                </div>
+                </button>
+                {showTrackInfo && (
+                  <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 bg-[#F4F5F7] dark:bg-[#1B1D27] rounded-xl p-2.5 leading-relaxed">
+                    Next step captures your age (15–30), major, and study year to personalize your ML cohort benchmarks.
+                  </p>
+                )}
               </div>
+
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed pt-1">
+                Clicking continue sets up your Smart-Perf° profile and prediction history workspace.
+              </p>
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm shadow-lg shadow-primary-500/25 transition flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3.5 rounded-full bg-[#A3E635] hover:bg-[#93D826] text-[#111215] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
               >
-                <span>Continue to Step 2</span>
+                <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
           ) : (
-            <form onSubmit={handleFinalSubmit} className="space-y-4">
+            <form onSubmit={handleFinalSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Student Age (15 - 30)
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
+                  Student Age (15 – 30)
                 </label>
                 <input
                   type="number"
@@ -297,21 +370,21 @@ export default function Register() {
                   max="30"
                   value={formData.age}
                   onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
                   Academic Major / Track
                 </label>
                 <div className="relative">
-                  <BookOpen className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <BookOpen className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                   <select
                     value={formData.major}
                     onChange={(e) => setFormData({ ...formData, major: e.target.value })}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
                   >
                     <option value="STEM">STEM (Science, Tech, Engineering, Math)</option>
                     <option value="Computer Science">Computer Science</option>
@@ -324,15 +397,15 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
                   Current Year of Study
                 </label>
                 <div className="relative">
-                  <Calendar className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                   <select
                     value={formData.currentYear}
                     onChange={(e) => setFormData({ ...formData, currentYear: e.target.value })}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl bg-gray-50 dark:bg-primary-900/60 border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
                   >
                     <option value="1st Year">1st Year (Freshman)</option>
                     <option value="2nd Year">2nd Year (Sophomore)</option>
@@ -342,11 +415,11 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-5 py-3.5 rounded-xl border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-bold text-sm hover:bg-gray-100 dark:hover:bg-primary-700 flex items-center justify-center gap-1.5 transition"
+                  className="px-4 py-3.5 rounded-full bg-[#F4F5F7] dark:bg-[#1B1D27] text-gray-700 dark:text-gray-200 font-bold text-sm hover:bg-gray-200 dark:hover:bg-[#232634] flex items-center justify-center gap-1.5 transition"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
@@ -354,13 +427,13 @@ export default function Register() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-3.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm shadow-lg shadow-accent-500/25 transition flex items-center justify-center gap-2 hover:translate-y-[-1px] disabled:opacity-70"
+                  className="flex-1 py-3.5 rounded-full bg-[#A3E635] hover:bg-[#93D826] text-[#111215] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-70"
                 >
                   {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#111215] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>Complete Registration</span>
+                      <span>Sign Up</span>
                       <Check className="w-4 h-4" />
                     </>
                   )}
@@ -369,19 +442,46 @@ export default function Register() {
             </form>
           )}
 
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-gray-200 dark:border-gray-700 w-full" />
-            <span className="bg-white dark:bg-primary-800 px-3 text-xs text-gray-400 uppercase font-semibold">
-              or
-            </span>
-          </div>
-
-          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-center text-xs text-gray-500 dark:text-gray-400">
             Already have an account?{' '}
-            <Link to="/login" state={location.state} className="font-bold text-primary-500 hover:underline">
-              Sign in
+            <Link
+              to="/login"
+              state={location.state}
+              className="font-bold text-[#111215] dark:text-white underline underline-offset-2 hover:text-[#65A30D] dark:hover:text-[#A3E635] transition"
+            >
+              Log in
             </Link>
           </p>
+
+          <div className="pt-2 space-y-3">
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-gray-100 dark:border-white/[0.06] w-full" />
+              <span className="bg-white dark:bg-[#090A0D] px-3 text-[11px] text-gray-400 whitespace-nowrap">
+                Or explore immediately
+              </span>
+            </div>
+
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleQuickExplore('/dashboard')}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13151C] border border-gray-200 dark:border-white/10 text-xs font-bold text-[#111215] dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#1C1E27] transition shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                title="Explore Dashboard as Demo Student"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#65A30D] dark:text-[#A3E635]" />
+                <span>Demo Guest</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickExplore('/predict')}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13151C] border border-gray-200 dark:border-white/10 text-xs font-bold text-[#111215] dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#1C1E27] transition shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+                title="Open Live Performance Predictor"
+              >
+                <Activity className="w-3.5 h-3.5 text-[#1E6BFF]" />
+                <span>Live Predictor</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
