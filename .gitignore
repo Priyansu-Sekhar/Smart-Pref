@@ -1,0 +1,15 @@
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+
+# Environment & local databases
+.env
+.env.local
+*.db
+*.sqlite3
+
+# Editor / OS
+.DS_Store
+Thumbs.db
