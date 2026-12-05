@@ -22,16 +22,8 @@ import {
   Lock,
   Pencil,
   RotateCcw,
-  Upload,
-  X
+  Upload
 } from 'lucide-react';
-
-const DEFAULT_STACK_TOOLS = [
-  { name: 'Python', short: 'Py' },
-  { name: 'Scikit-Learn', short: 'RF' },
-  { name: 'FastAPI', short: 'FA' },
-  { name: 'React Vite', short: 'Re' },
-];
 
 const DEFAULT_BENTO_PREFS = {
   badgeLabel: 'Smart-Perf ID',
@@ -61,9 +53,6 @@ const DEFAULT_BENTO_PREFS = {
   targetScore: 90,
   targetStudyHours: 7.0,
   standingNote: '',
-  stackLabel: 'Prediction Stack',
-  stackHeadline: 'MY AI MODEL STACK',
-  stackTools: DEFAULT_STACK_TOOLS,
 };
 
 function mergeBentoPrefs(saved) {
@@ -71,10 +60,6 @@ function mergeBentoPrefs(saved) {
   return {
     ...DEFAULT_BENTO_PREFS,
     ...saved,
-    stackTools:
-      Array.isArray(saved.stackTools) && saved.stackTools.length > 0
-        ? saved.stackTools
-        : DEFAULT_STACK_TOOLS,
   };
 }
 
@@ -125,7 +110,6 @@ export default function Profile() {
   const [editingSection, setEditingSection] = useState(null);
   const [draft, setDraft] = useState({});
   const [modalError, setModalError] = useState('');
-  const [newTool, setNewTool] = useState({ name: '', short: '' });
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -286,12 +270,6 @@ export default function Profile() {
         targetStudyHours: bentoPrefs.targetStudyHours,
         standingNote: bentoPrefs.standingNote,
       });
-    } else if (sectionKey === 'stack') {
-      setDraft({
-        stackLabel: bentoPrefs.stackLabel,
-        stackHeadline: bentoPrefs.stackHeadline,
-        stackTools: bentoPrefs.stackTools.map((t) => ({ ...t })),
-      });
     }
     setEditingSection(sectionKey);
   };
@@ -338,17 +316,6 @@ export default function Profile() {
         targetScore: Math.min(100, Math.max(40, Number(draft.targetScore) || 90)),
         targetStudyHours: Math.min(16, Math.max(1, Number(draft.targetStudyHours) || 7.0)),
         standingNote: (draft.standingNote || '').trim(),
-      });
-    } else if (editingSection === 'stack') {
-      if (!draft.stackTools || draft.stackTools.length === 0) {
-        setModalError('Keep at least one tool badge in your stack.');
-        return;
-      }
-      persistBento({
-        ...bentoPrefs,
-        stackLabel: draft.stackLabel?.trim() || DEFAULT_BENTO_PREFS.stackLabel,
-        stackHeadline: draft.stackHeadline?.trim() || DEFAULT_BENTO_PREFS.stackHeadline,
-        stackTools: draft.stackTools,
       });
     } else {
       persistBento({ ...bentoPrefs, ...draft });
@@ -462,7 +429,6 @@ export default function Profile() {
     analytics: 'Edit Analytics Tile',
     courses: 'Edit Courses Card',
     standing: 'Edit Standing & Study Targets',
-    stack: 'Edit AI Model Stack',
   };
 
   return (
@@ -832,38 +798,71 @@ export default function Profile() {
             </div>
           </Link>
 
-          {/* 6. BOTTOM RIGHT: AI STACK (4 cols) */}
-          <div
-            className={`group md:col-span-4 rounded-[22px] sm:rounded-[24px] p-5 bg-[#EAEAECE6] dark:bg-[#181A23] flex flex-col justify-between min-h-[180px] ${
-              editMode ? 'ring-2 ring-emerald-500/70' : ''
-            }`}
-          >
+          {/* 6. BOTTOM RIGHT: ACCOUNT SECURITY & PASSWORD (4 cols) */}
+          <div className="md:col-span-4 rounded-[22px] sm:rounded-[24px] p-5 bg-[#EAEAECE6] dark:bg-[#181A23] flex flex-col justify-between min-h-[180px]">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                  {bentoPrefs.stackLabel}
+                  Account Security &amp; Password
                 </span>
                 <p className="font-mono text-xs sm:text-[13px] font-bold text-[#111215] dark:text-white uppercase mt-1">
-                  {bentoPrefs.stackHeadline}
+                  UPDATE PASSWORD
                 </p>
               </div>
-              {renderEditButton('stack', 'Edit Model Stack Tools')}
+              {passSaved ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                  <Check className="w-3 h-3" /> Saved
+                </span>
+              ) : (
+                <span className="w-7 h-7 rounded-full bg-white/75 dark:bg-white/10 border border-black/10 dark:border-white/10 flex items-center justify-center text-gray-600 dark:text-gray-300 shrink-0">
+                  <Lock className="w-3.5 h-3.5" />
+                </span>
+              )}
             </div>
 
-            <div className="grid grid-cols-4 gap-2 mt-4">
-              {bentoPrefs.stackTools.slice(0, 4).map((tool, i) => (
-                <div
-                  key={`${tool.name}-${i}`}
-                  title={tool.name}
-                  className="aspect-square rounded-2xl border border-black/10 dark:border-white/10 shadow-xs bg-white/75 dark:bg-white/10 text-[#111215] dark:text-white flex flex-col items-center justify-center px-1"
-                >
-                  <span className="font-mono text-sm font-black tracking-tight">{tool.short}</span>
-                  <span className="text-[8.5px] font-semibold opacity-70 mt-0.5 truncate max-w-full">
-                    {tool.name}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {passError && (
+              <div className="mt-2 p-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-600 dark:text-red-300 text-[11px] font-semibold">
+                {passError}
+              </div>
+            )}
+
+            <form onSubmit={handlePasswordSubmit} className="mt-3 space-y-2">
+              <input
+                type="password"
+                value={passwords.current}
+                onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                placeholder="Current password"
+                aria-label="Current Password"
+                className="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-white/10 border border-black/10 dark:border-white/10 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20"
+                required
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="password"
+                  value={passwords.newPass}
+                  onChange={(e) => setPasswords({ ...passwords, newPass: e.target.value })}
+                  placeholder="New password"
+                  aria-label="New Password"
+                  className="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-white/10 border border-black/10 dark:border-white/10 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20"
+                  required
+                />
+                <input
+                  type="password"
+                  value={passwords.confirm}
+                  onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                  placeholder="Confirm"
+                  aria-label="Confirm Password"
+                  className="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-white/10 border border-black/10 dark:border-white/10 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black/15 dark:focus:ring-white/20"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl bg-[#111215] dark:bg-white text-white dark:text-[#111215] text-xs font-bold hover:opacity-90 transition shadow-xs"
+              >
+                Update Password
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -1475,128 +1474,6 @@ export default function Profile() {
             </div>
           )}
 
-          {editingSection === 'stack' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase text-gray-600 dark:text-gray-300 mb-1">
-                    Card Label
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.stackLabel || ''}
-                    onChange={(e) => setDraft({ ...draft, stackLabel: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-sm text-gray-900 dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-mono font-bold uppercase text-gray-600 dark:text-gray-300 mb-1">
-                    Headline
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.stackHeadline || ''}
-                    onChange={(e) => setDraft({ ...draft, stackHeadline: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-sm text-gray-900 dark:text-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[11px] font-mono font-bold uppercase text-gray-600 dark:text-gray-300">
-                    Tool Badges (up to 4 shown)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setDraft({ ...draft, stackTools: DEFAULT_STACK_TOOLS })}
-                    className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-                  >
-                    Restore Defaults
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  {(draft.stackTools || []).map((tool, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        maxLength={3}
-                        value={tool.short}
-                        onChange={(e) => {
-                          const updated = [...draft.stackTools];
-                          updated[idx] = { ...updated[idx], short: e.target.value };
-                          setDraft({ ...draft, stackTools: updated });
-                        }}
-                        placeholder="Py"
-                        className="w-16 px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 font-mono text-xs font-bold text-center text-gray-900 dark:text-white"
-                      />
-                      <input
-                        type="text"
-                        value={tool.name}
-                        onChange={(e) => {
-                          const updated = [...draft.stackTools];
-                          updated[idx] = { ...updated[idx], name: e.target.value };
-                          setDraft({ ...draft, stackTools: updated });
-                        }}
-                        placeholder="Tool Name"
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-xs text-gray-900 dark:text-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDraft({
-                            ...draft,
-                            stackTools: draft.stackTools.filter((_, j) => j !== idx),
-                          })
-                        }
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-500"
-                        aria-label="Remove tool"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {(draft.stackTools || []).length < 4 && (
-                  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100 dark:border-white/10">
-                    <input
-                      type="text"
-                      maxLength={3}
-                      value={newTool.short}
-                      onChange={(e) => setNewTool({ ...newTool, short: e.target.value })}
-                      placeholder="SQL"
-                      className="w-16 px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 font-mono text-xs text-center text-gray-900 dark:text-white"
-                    />
-                    <input
-                      type="text"
-                      value={newTool.name}
-                      onChange={(e) => setNewTool({ ...newTool, name: e.target.value })}
-                      placeholder="Add tool (e.g. PostgreSQL)"
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-xs text-gray-900 dark:text-white"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!newTool.name.trim()) return;
-                        const short = (newTool.short.trim() || newTool.name.trim().slice(0, 2)).slice(0, 3);
-                        setDraft({
-                          ...draft,
-                          stackTools: [...(draft.stackTools || []), { name: newTool.name.trim(), short }],
-                        });
-                        setNewTool({ name: '', short: '' });
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-[#111215] dark:bg-white text-white dark:text-[#111215] text-xs font-bold"
-                    >
-                      Add
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
           <div className="pt-3 border-t border-gray-100 dark:border-white/10 flex justify-end gap-2">
             <button
               type="button"
@@ -1615,130 +1492,52 @@ export default function Profile() {
         </form>
       </Modal>
 
-      {/* CHANGE PASSWORD & DANGER ZONE IN 2-COL BENTO GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white dark:bg-[#14151E] border border-gray-200 dark:border-white/[0.08] rounded-[28px] p-6 sm:p-7 shadow-sm space-y-5">
-          <div className="pb-3 border-b border-gray-100 dark:border-white/5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-gray-500" />
-              <h2 className="text-base font-bold text-[#111215] dark:text-white">
-                Account Security &amp; Password
-              </h2>
+      {/* DANGER ZONE & SESSION CONTROLS */}
+      <div className="bg-red-50/40 dark:bg-red-950/20 border border-red-200 dark:border-red-900/40 rounded-[28px] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold text-xs font-mono uppercase tracking-wider">
+              <AlertTriangle className="w-4 h-4" />
+              <span>Session &amp; Data Controls</span>
             </div>
-            {passSaved && (
+            {historyCleared && (
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <Check className="w-4 h-4" /> Password Changed!
+                <Check className="w-4 h-4" /> Cleared!
               </span>
             )}
           </div>
-
-          {passError && (
-            <div className="p-3 rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300 text-xs font-semibold">
-              {passError}
-            </div>
-          )}
-
-          <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[10.5px] font-mono font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Current Password
-                </label>
-                <input
-                  type="password"
-                  value={passwords.current}
-                  onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-sm text-gray-900 dark:text-white"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-[10.5px] font-mono font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  New Password
-                </label>
-                <input
-                  type="password"
-                  value={passwords.newPass}
-                  onChange={(e) => setPasswords({ ...passwords, newPass: e.target.value })}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-sm text-gray-900 dark:text-white"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-[10.5px] font-mono font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
-                  Confirm Password
-                </label>
-                <input
-                  type="password"
-                  value={passwords.confirm}
-                  onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1A1C24] border border-gray-200 dark:border-gray-700 text-sm text-gray-900 dark:text-white"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="pt-1 flex justify-end">
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-white/20 font-bold text-xs transition"
-              >
-                Update Password
-              </button>
-            </div>
-          </form>
+          <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+            Manage archived predictions ({predictions.length}), reset custom Bento card labels, or sign out of Smart-Perf.
+          </p>
         </div>
 
-        {/* DANGER ZONE & SESSION (5 cols) */}
-        <div className="lg:col-span-5 bg-red-50/40 dark:bg-red-950/20 border border-red-200 dark:border-red-900/40 rounded-[28px] p-6 sm:p-7 flex flex-col justify-between space-y-4">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold text-xs font-mono uppercase tracking-wider">
-                <AlertTriangle className="w-4 h-4" />
-                <span>Session &amp; Data Controls</span>
-              </div>
-              {historyCleared && (
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Check className="w-4 h-4" /> Cleared!
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-              Manage archived predictions ({predictions.length}), reset custom Bento card labels, or sign out of Smart-Perf.
-            </p>
-          </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleResetBento}
+            className="justify-center px-4 py-2.5 rounded-xl border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-200 hover:bg-white/70 dark:hover:bg-white/5 font-bold text-xs flex items-center gap-2 transition"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset Bento Cards</span>
+          </button>
 
-          <div className="flex flex-col gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={handleResetBento}
-              className="w-full justify-center px-4 py-2 rounded-xl border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-200 hover:bg-white/70 dark:hover:bg-white/5 font-bold text-xs flex items-center gap-2 transition"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Bento Cards to Default</span>
-            </button>
+          <button
+            type="button"
+            onClick={handleClearHistory}
+            className="justify-center px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-800/60 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/40 font-bold text-xs flex items-center gap-2 transition"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Clear Prediction History</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={handleClearHistory}
-              className="w-full justify-center px-4 py-2 rounded-xl border border-red-300 dark:border-red-800/60 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/40 font-bold text-xs flex items-center gap-2 transition"
-            >
-              <Trash2 className="w-4 h-4" />
-              <span>Clear Prediction History</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full justify-center px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center gap-2 transition"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out{session?.isDemo ? ' (Demo)' : ''}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="justify-center px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center gap-2 transition"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out{session?.isDemo ? ' (Demo)' : ''}</span>
+          </button>
         </div>
       </div>
     </div>
