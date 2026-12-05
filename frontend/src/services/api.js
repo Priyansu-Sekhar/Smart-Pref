@@ -4,7 +4,14 @@
  * Includes calibrated client-side fallback aligned with RandomForestRegressor weights.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(API_BASE_URL);
+const API_TIMEOUTS = {
+  health: IS_LOCAL_API ? 1500 : 8000,
+  predict: IS_LOCAL_API ? 2500 : 10000,
+  analytics: IS_LOCAL_API ? 2000 : 10000,
+  auth: IS_LOCAL_API ? 3000 : 15000,
+};
 const GRADE_LABELS = ['O', 'E', 'A', 'B', 'C', 'D', 'F'];
 
 function clamp(val, min, max) {
@@ -163,7 +170,7 @@ export const predictPerformance = async (studentData) => {
   const payload = sanitizeInput(studentData);
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 2500);
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUTS.predict);
 
   try {
     const response = await fetch(`${API_BASE_URL}/predict`, {
@@ -195,7 +202,7 @@ export const checkApiHealth = async () => {
   try {
     const res = await fetch(`${API_BASE_URL}/`, {
       method: 'GET',
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(API_TIMEOUTS.health),
     });
     return res.ok;
   } catch {
@@ -318,7 +325,7 @@ export const fetchModelInfo = async () => {
   try {
     const res = await fetch(`${API_BASE_URL}/info`, {
       method: 'GET',
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(API_TIMEOUTS.health),
     });
     if (res.ok) {
       return await res.json();
@@ -398,7 +405,7 @@ export const fetchModelAnalytics = async () => {
   try {
     const res = await fetch(`${API_BASE_URL}/analytics`, {
       method: 'GET',
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(API_TIMEOUTS.analytics),
     });
     if (res.ok) {
       const data = await res.json();
@@ -415,7 +422,7 @@ export const fetchModelAnalytics = async () => {
 // ─────────────────────────────────────────────────────
 async function authFetch(path, options = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3000);
+  const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUTS.auth);
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
