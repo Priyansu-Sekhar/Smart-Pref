@@ -1,4 +1,4 @@
-# 🎓 EduPredict AI — Frontend Web Application
+# Smart-Perf° AI — Frontend Web Application
 ### Production-Grade Student Performance Prediction System
 
 An interactive, responsive frontend built according to the machine learning models (`regression_model.pkl`, `classification_model.pkl`) and specification in `frontend-requirements.md`.
@@ -26,7 +26,7 @@ An interactive, responsive frontend built according to the machine learning mode
 ## 🛠️ Tech Stack
 
 - **Framework**: React 18 + Vite
-- **Styling**: Tailwind CSS v3 with custom EduPredict design system
+- **Styling**: Tailwind CSS v3 with custom Smart-Perf° design system
 - **Routing**: React Router v6 (Public + Protected route guards)
 - **Icons**: Lucide React
 - **Animations / Effects**: Canvas-Confetti, SVG animated gauges & charts

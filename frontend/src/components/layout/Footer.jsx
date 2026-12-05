@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Heart, Github, Linkedin, Mail } from 'lucide-react';
+import { GraduationCap, Heart, Github, Mail } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -19,13 +19,20 @@ export default function Footer() {
             A machine learning academic forecasting platform empowering students and educators with real-time scoring, early intervention indicators, and personalized insights.
           </p>
           <div className="flex items-center gap-3">
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-gray-100 dark:bg-primary-800 hover:text-primary-500 transition">
+            <a
+              href="https://github.com/Priyansu-Sekhar/Smart-Pref"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub Repository"
+              className="p-2 rounded-lg bg-gray-100 dark:bg-primary-800 hover:text-primary-500 transition"
+            >
               <Github className="w-4 h-4" />
             </a>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="p-2 rounded-lg bg-gray-100 dark:bg-primary-800 hover:text-primary-500 transition">
-              <Linkedin className="w-4 h-4" />
-            </a>
-            <a href="mailto:support@smart-perf.edu" className="p-2 rounded-lg bg-gray-100 dark:bg-primary-800 hover:text-primary-500 transition">
+            <a
+              href="mailto:priyansusekhar09@gmail.com"
+              aria-label="Contact Email"
+              className="p-2 rounded-lg bg-gray-100 dark:bg-primary-800 hover:text-primary-500 transition"
+            >
               <Mail className="w-4 h-4" />
             </a>
           </div>
