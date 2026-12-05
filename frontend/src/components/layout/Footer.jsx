@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Heart, Github, Mail } from 'lucide-react';
+import { Heart, Github, Mail } from 'lucide-react';
+import SmartPerfLogo from '../ui/SmartPerfLogo';
 
 export default function Footer() {
   return (
@@ -8,12 +9,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         <div className="col-span-1 md:col-span-2">
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center text-white">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <span className="font-extrabold text-xl text-gray-900 dark:text-white tracking-tight">
-              Smart-Perf° AI
-            </span>
+            <SmartPerfLogo variant="full" className="h-7 w-auto" />
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm leading-relaxed mb-4">
             A machine learning academic forecasting platform empowering students and educators with real-time scoring, early intervention indicators, and personalized insights.

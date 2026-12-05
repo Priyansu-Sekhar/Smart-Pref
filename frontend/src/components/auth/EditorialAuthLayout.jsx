@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Send } from 'lucide-react';
+import SmartPerfLogo from '../ui/SmartPerfLogo';
 
 /**
  * Shared editorial cream-and-coral auth stage with line-art vector illustrations.
@@ -16,13 +17,8 @@ export default function EditorialAuthLayout({
       <div className="w-full max-w-[960px] min-h-[600px] bg-[#FAF9F6] dark:bg-[#111218] rounded-[28px] p-5 sm:p-8 md:p-10 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.08)] border border-black/[0.04] dark:border-white/[0.06] relative overflow-hidden flex flex-col justify-between">
         {/* Top Bar */}
         <div className="relative z-20 flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2.5 group">
-            <span className="relative w-7 h-7 rounded-full bg-[#16A34A] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#FAF9F6] dark:bg-[#111218] translate-x-[1px] -translate-y-[1px]" />
-            </span>
-            <span className="font-extrabold text-lg tracking-tight text-[#111215] dark:text-white">
-              Smart-Perf°
-            </span>
+          <Link to="/" className="inline-flex items-center group">
+            <SmartPerfLogo variant="full" className="h-7 w-auto group-hover:opacity-90 transition-opacity" />
           </Link>
 
           <div className="flex items-center gap-2.5">

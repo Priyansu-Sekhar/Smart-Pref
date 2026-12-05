@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import SmartPerfLogo from '../components/ui/SmartPerfLogo';
 import {
   ArrowUpRight,
   ArrowRight,
@@ -65,10 +66,8 @@ export default function Landing() {
         {/* ================= TOP NAVIGATION ================= */}
         <header className="relative z-30 px-6 sm:px-10 lg:px-12 pt-7 pb-4 flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-1 group">
-            <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-[#111215] dark:text-white font-sans">
-              Smart-Perf<span className="text-sm font-light text-gray-400 group-hover:text-black dark:group-hover:text-white transition-colors">°</span>
-            </span>
+          <Link to="/" className="flex items-center group">
+            <SmartPerfLogo variant="full" className="h-7 sm:h-8 w-auto group-hover:opacity-90 transition-opacity" />
           </Link>
 
           {/* Centered Pill Navigation (As in Reference) */}
@@ -447,8 +446,8 @@ export default function Landing() {
 
         {/* ================= FOOTER / MINIMAL BAR ================= */}
         <footer className="px-6 sm:px-12 py-8 border-t border-black/[0.05] dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-gray-800 dark:text-white">Smart-Perf°</span>
+          <div className="flex items-center gap-2.5">
+            <SmartPerfLogo variant="full" className="h-5 w-auto" />
             <span>— A clearer mind for higher scores.</span>
           </div>
 

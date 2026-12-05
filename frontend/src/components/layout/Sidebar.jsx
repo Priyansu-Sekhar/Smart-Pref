@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Modal from '../ui/Modal';
+import SmartPerfLogo from '../ui/SmartPerfLogo';
 import {
   LayoutGrid,
   Sparkles,
@@ -11,7 +12,6 @@ import {
   User,
   HelpCircle,
   LogOut,
-  GraduationCap,
   Smartphone,
   ChevronLeft,
   ChevronRight
@@ -47,14 +47,11 @@ export default function Sidebar({ collapsed, setCollapsed }) {
         <div className="space-y-7">
           {/* Logo + Collapse Toggle */}
           <div className="px-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-8 h-8 rounded-full bg-[#111215] dark:bg-white text-white dark:text-[#111215] flex items-center justify-center shadow-sm shrink-0 transition-colors">
-                <GraduationCap className="w-4 h-4" />
-              </div>
-              {!collapsed && (
-                <span className="font-extrabold text-base tracking-tight text-[#111215] dark:text-white font-sans whitespace-nowrap">
-                  Smart-Perf<span className="text-gray-400 dark:text-gray-500 font-serif">°</span>
-                </span>
+            <div className="flex items-center overflow-hidden">
+              {collapsed ? (
+                <SmartPerfLogo variant="mark" className="h-8 w-8 shrink-0" />
+              ) : (
+                <SmartPerfLogo variant="full" className="h-7 w-auto shrink-0" />
               )}
             </div>
 
