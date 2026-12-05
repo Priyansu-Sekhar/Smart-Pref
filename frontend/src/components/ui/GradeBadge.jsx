@@ -8,8 +8,8 @@ import React from 'react';
  * A (#3B82F6 - Very Good, 70-79)
  * B (#06B6D4 - Good, 60-69)
  * C (#F59E0B - Fair/Average, 50-59)
- * D (#F97316 - Pass/Below Average, 30-49)
- * F (#EF4444 - Fail/At Risk, <30)
+ * D (#F97316 - Pass/Below Average, 35-49)
+ * F (#EF4444 - Fail/At Risk, <35 or severe-risk override)
  */
 export default function GradeBadge({ grade = 'C', size = 'md', className = '' }) {
   const g = (grade || 'C').toUpperCase();
