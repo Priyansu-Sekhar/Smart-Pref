@@ -1,7 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import AuthSceneLayout from '../../components/auth/AuthSceneLayout';
 import confetti from 'canvas-confetti';
 import {
   GraduationCap,
@@ -15,11 +14,13 @@ import {
   Calendar,
   Eye,
   EyeOff,
+  ChevronDown,
 } from 'lucide-react';
 
 export default function Register() {
   const [step, setStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
+  const [showTrackInfo, setShowTrackInfo] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -32,7 +33,6 @@ export default function Register() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const nameInputRef = useRef(null);
   const { register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +54,7 @@ export default function Register() {
     'bg-orange-500',
     'bg-amber-500',
     'bg-blue-500',
-    'bg-emerald-500',
+    'bg-[#84CC16]',
   ];
 
   const validateStep1 = () => {
@@ -129,266 +129,325 @@ export default function Register() {
     navigate(redirectTarget, { replace: true });
   };
 
-  const inputClass =
-    'w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F4F5F7]/90 dark:bg-[#1C1F2B]/90 border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111215]/15 dark:focus:ring-white/20 transition';
-
   return (
-    <AuthSceneLayout onDeskClick={() => nameInputRef.current?.focus()}>
-      {/* Upper Primary Registration Card */}
-      <div className="bg-white/92 dark:bg-[#13151C]/90 backdrop-blur-xl rounded-[24px] px-6 py-7 sm:px-8 sm:py-8 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.08)] border border-white/80 dark:border-white/10 text-center">
-        <Link
-          to="/"
-          className="w-10 h-10 mx-auto rounded-full bg-[#111215] dark:bg-white text-white dark:text-[#111215] flex items-center justify-center shadow-sm hover:scale-105 transition"
-          aria-label="Back to Smart-Perf Home"
-        >
-          <GraduationCap className="w-5 h-5" />
-        </Link>
+    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#090A0D] p-4 sm:p-8 transition-colors">
+      <div className="w-full max-w-[1040px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left Feature / Welcome Card */}
+        <div className="lg:col-span-6 rounded-[24px] p-6 sm:p-8 flex flex-col justify-between min-h-[380px] lg:min-h-[600px] relative overflow-hidden bg-[#0F172A] border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <img
+            src={`${import.meta.env.BASE_URL}register_study_desk.jpg`}
+            alt="Student studying late at dual-monitor desk"
+            className="absolute inset-0 w-full h-full object-cover object-center select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/35 to-[#090D16]/65" />
 
-        <h1 className="mt-4 text-[22px] sm:text-2xl font-extrabold tracking-tight text-[#111215] dark:text-white">
-          Create your Smart-Perf° Account
-        </h1>
-        <p className="mt-1.5 text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed max-w-xs mx-auto">
-          {step === 1
-            ? 'Set up your student credentials to unlock RandomForest grade predictions.'
-            : 'Personalize your academic track for tailored cohort benchmarks.'}
-        </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 self-start z-10 group"
+            aria-label="Back to Smart-Perf Home"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#A3E635] text-[#111215] flex items-center justify-center group-hover:scale-105 transition shadow-sm">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <span className="text-sm font-extrabold tracking-tight text-white drop-shadow-sm">
+              Smart-Perf°
+            </span>
+          </Link>
 
-        {/* Minimalist 2-Step Tab Switcher */}
-        <div className="mt-4 inline-flex items-center gap-1 p-1 rounded-full bg-[#F4F5F7] dark:bg-[#1C1F2B] border border-black/[0.04] dark:border-white/[0.06]">
-          <button
-            type="button"
-            onClick={() => handleTabClick(1)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-              step === 1
-                ? 'bg-[#111215] dark:bg-white text-white dark:text-[#111215] shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-[#111215] dark:hover:text-white'
-            }`}
-          >
-            1. Account
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTabClick(2)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
-              step === 2
-                ? 'bg-[#111215] dark:bg-white text-white dark:text-[#111215] shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-[#111215] dark:hover:text-white'
-            }`}
-          >
-            2. Academic Track
-          </button>
+          <div className="z-10 mt-auto pt-24 space-y-4">
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug drop-shadow-sm">
+              Join{' '}
+              <span className="text-[#A3E635]">
+                Smart-Perf° AI
+              </span>{' '}
+              grade forecasting
+            </h2>
+
+            {/* 3-Column Benchmark Card */}
+            <div className="w-full bg-white/95 dark:bg-[#141722]/90 backdrop-blur-md border border-white/20 rounded-2xl p-4 grid grid-cols-3 divide-x divide-gray-200/80 dark:divide-white/10 text-center shadow-lg">
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  0.931 R²
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  RandomForest Fit
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  7 Tiers
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  O–F Grade Scale
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  1,000+
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  Student Profiles
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {error && (
-          <div className="mt-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 text-xs font-semibold text-left">
-            {error}
-          </div>
-        )}
+        {/* Right Create an Account Form Column */}
+        <div className="lg:col-span-6 w-full max-w-[380px] mx-auto space-y-5 py-2">
+          <div className="space-y-3">
+            <h1 className="text-[28px] sm:text-[32px] leading-tight font-extrabold tracking-tight text-[#111215] dark:text-white">
+              Create an Account
+            </h1>
 
-        {step === 1 ? (
-          <form onSubmit={handleStep1Next} className="mt-5 space-y-2.5 text-left">
-            <div className="relative">
-              <User className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-              <input
-                ref={nameInputRef}
-                type="text"
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                placeholder="Full Name (e.g. Jordan Taylor)"
-                autoComplete="name"
-                aria-label="Full Name"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div className="relative">
-              <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="student@university.edu"
-                autoComplete="email"
-                aria-label="Email address"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="Password (min. 6 characters)"
-                  autoComplete="new-password"
-                  aria-label="Password"
-                  className={`${inputClass} pr-11`}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {formData.password && (
-                <div className="mt-2 px-1 space-y-1">
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[1, 2, 3, 4].map((seg) => (
-                      <div
-                        key={seg}
-                        className={`h-1 rounded-full transition-colors ${
-                          strength >= seg ? strengthColors[strength] : 'bg-gray-200 dark:bg-gray-700'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex justify-between text-[11px] text-gray-400">
-                    <span>Password strength</span>
-                    <span className="font-semibold text-gray-600 dark:text-gray-300">
-                      {strengthLabels[strength]}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
-              <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={formData.confirmPassword}
-                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                placeholder="Confirm password"
-                autoComplete="new-password"
-                aria-label="Confirm password"
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3.5 mt-1 rounded-full bg-[#111215] hover:bg-[#23252C] dark:bg-white dark:hover:bg-gray-200 text-white dark:text-[#111215] font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
-            >
-              <span>Continue</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleFinalSubmit} className="mt-5 space-y-3 text-left">
-            <div>
-              <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider px-1">
-                Student Age (15 – 30)
-              </label>
-              <input
-                type="number"
-                min="15"
-                max="30"
-                value={formData.age}
-                onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                className="w-full px-4 py-3 rounded-2xl bg-[#F4F5F7]/90 dark:bg-[#1C1F2B]/90 border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#111215]/15 dark:focus:ring-white/20 transition"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider px-1">
-                Academic Major / Track
-              </label>
-              <div className="relative">
-                <BookOpen className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                <select
-                  value={formData.major}
-                  onChange={(e) => setFormData({ ...formData, major: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="STEM">STEM (Science, Tech, Engineering, Math)</option>
-                  <option value="Computer Science">Computer Science</option>
-                  <option value="Data Science & AI">Data Science & AI</option>
-                  <option value="Business">Business & Finance</option>
-                  <option value="Humanities">Humanities & Social Sciences</option>
-                  <option value="Arts">Arts & Design</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wider px-1">
-                Current Year of Study
-              </label>
-              <div className="relative">
-                <Calendar className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                <select
-                  value={formData.currentYear}
-                  onChange={(e) => setFormData({ ...formData, currentYear: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="1st Year">1st Year (Freshman)</option>
-                  <option value="2nd Year">2nd Year (Sophomore)</option>
-                  <option value="3rd Year">3rd Year (Junior)</option>
-                  <option value="4th Year">4th Year (Senior)</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="flex gap-2.5 pt-1">
+            {/* Clean Step Tab Bar */}
+            <div className="flex items-center gap-5 text-sm">
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className="px-4 py-3.5 rounded-full bg-[#F4F5F7] dark:bg-[#1C1F2B] text-gray-700 dark:text-gray-200 font-semibold text-sm hover:bg-gray-200 dark:hover:bg-[#252938] flex items-center justify-center gap-1.5 transition"
+                onClick={() => handleTabClick(1)}
+                className={`font-bold transition pb-1 border-b-2 ${
+                  step === 1
+                    ? 'text-[#111215] dark:text-white border-[#111215] dark:border-[#A3E635]'
+                    : 'text-gray-400 dark:text-gray-500 border-transparent hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                Account
               </button>
               <button
-                type="submit"
-                disabled={isLoading}
-                className="flex-1 py-3.5 rounded-full bg-[#111215] hover:bg-[#23252C] dark:bg-white dark:hover:bg-gray-200 text-white dark:text-[#111215] font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-70"
+                type="button"
+                onClick={() => handleTabClick(2)}
+                className={`font-bold transition pb-1 border-b-2 ${
+                  step === 2
+                    ? 'text-[#111215] dark:text-white border-[#111215] dark:border-[#A3E635]'
+                    : 'text-gray-400 dark:text-gray-500 border-transparent hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
               >
-                {isLoading ? (
-                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>Create Account</span>
-                    <Check className="w-4 h-4" />
-                  </>
-                )}
+                Academic Track
               </button>
             </div>
-          </form>
-        )}
-      </div>
+          </div>
 
-      {/* Lower Frosted Secondary Action Bar */}
-      <div className="bg-white/65 dark:bg-[#13151C]/72 backdrop-blur-xl rounded-[20px] px-5 py-4 border border-white/75 dark:border-white/10 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.06)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="text-center sm:text-left">
-          <p className="text-xs font-bold text-[#111215] dark:text-white">
-            Already have an account?
-          </p>
-          <p className="text-[11px] text-gray-600 dark:text-gray-300">
-            Sign in to view your forecasts and history.
+          {error && (
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 text-xs font-semibold">
+              {error}
+            </div>
+          )}
+
+          {step === 1 ? (
+            <form onSubmit={handleStep1Next} className="space-y-3.5">
+              <div className="relative">
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type="text"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  placeholder="Full Name (e.g. Jordan Taylor)"
+                  autoComplete="name"
+                  aria-label="Full Name"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
+              </div>
+
+              <div className="relative">
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="Please enter university email"
+                  autoComplete="email"
+                  aria-label="Email Address"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    placeholder="Password (min. 6 characters)"
+                    autoComplete="new-password"
+                    aria-label="Password"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {formData.password && (
+                  <div className="mt-2 space-y-1">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[1, 2, 3, 4].map((seg) => (
+                        <div
+                          key={seg}
+                          className={`h-1 rounded-full transition-colors ${
+                            strength >= seg ? strengthColors[strength] : 'bg-gray-200 dark:bg-gray-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex justify-between text-[11px] text-gray-400">
+                      <span>Password strength</span>
+                      <span className="font-semibold text-gray-600 dark:text-gray-300">
+                        {strengthLabels[strength]}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={formData.confirmPassword}
+                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  placeholder="Confirm password"
+                  autoComplete="new-password"
+                  aria-label="Confirm Password"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowTrackInfo(!showTrackInfo)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#111215] dark:hover:text-white transition"
+                >
+                  <span>Academic calibration details</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showTrackInfo ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {showTrackInfo && (
+                  <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400 bg-[#F4F5F7] dark:bg-[#1B1D27] rounded-xl p-2.5 leading-relaxed">
+                    Next step captures your age (15–30), major, and study year to personalize your ML cohort benchmarks.
+                  </p>
+                )}
+              </div>
+
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-relaxed pt-1">
+                Clicking continue sets up your Smart-Perf° profile and prediction history workspace.
+              </p>
+
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-full bg-[#A3E635] hover:bg-[#93D826] text-[#111215] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <span>Continue</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleFinalSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
+                  Student Age (15 – 30)
+                </label>
+                <input
+                  type="number"
+                  min="15"
+                  max="30"
+                  value={formData.age}
+                  onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
+                  Academic Major / Track
+                </label>
+                <div className="relative">
+                  <BookOpen className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <select
+                    value={formData.major}
+                    onChange={(e) => setFormData({ ...formData, major: e.target.value })}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  >
+                    <option value="STEM">STEM (Science, Tech, Engineering, Math)</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Data Science & AI">Data Science & AI</option>
+                    <option value="Business">Business & Finance</option>
+                    <option value="Humanities">Humanities & Social Sciences</option>
+                    <option value="Arts">Arts & Design</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">
+                  Current Year of Study
+                </label>
+                <div className="relative">
+                  <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <select
+                    value={formData.currentYear}
+                    onChange={(e) => setFormData({ ...formData, currentYear: e.target.value })}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F4F5F7] dark:bg-[#1B1D27] border border-transparent focus:border-[#84CC16]/50 text-sm font-medium text-[#111215] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#A3E635]/40 transition"
+                  >
+                    <option value="1st Year">1st Year (Freshman)</option>
+                    <option value="2nd Year">2nd Year (Sophomore)</option>
+                    <option value="3rd Year">3rd Year (Junior)</option>
+                    <option value="4th Year">4th Year (Senior)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="px-4 py-3.5 rounded-full bg-[#F4F5F7] dark:bg-[#1B1D27] text-gray-700 dark:text-gray-200 font-bold text-sm hover:bg-gray-200 dark:hover:bg-[#232634] flex items-center justify-center gap-1.5 transition"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="flex-1 py-3.5 rounded-full bg-[#A3E635] hover:bg-[#93D826] text-[#111215] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-70"
+                >
+                  {isLoading ? (
+                    <div className="w-4 h-4 border-2 border-[#111215] border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>Sign Up</span>
+                      <Check className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              state={location.state}
+              className="font-bold text-[#111215] dark:text-white underline underline-offset-2 hover:text-[#65A30D] dark:hover:text-[#A3E635] transition"
+            >
+              Log in
+            </Link>
           </p>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/login"
-            state={location.state}
-            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/95 dark:bg-[#1C1F2A] text-[#111215] dark:text-white hover:bg-white border border-black/[0.06] dark:border-white/10 text-xs font-bold shadow-sm transition"
-          >
-            Sign in
-          </Link>
-        </div>
       </div>
-    </AuthSceneLayout>
+    </div>
   );
 }
