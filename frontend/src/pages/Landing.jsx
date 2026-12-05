@@ -433,7 +433,7 @@ export default function Landing() {
               <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-gray-50 dark:bg-[#1A1C24] border border-black/[0.04] dark:border-white/[0.06]">
                 <ScoreGauge score={demoScore} size={180} />
                 <div className="mt-3 flex items-center gap-3">
-                  <GradeBadge grade={demoScore >= 90 ? 'O' : demoScore >= 80 ? 'E' : demoScore >= 70 ? 'A' : demoScore >= 60 ? 'B' : demoScore >= 50 ? 'C' : demoScore >= 40 ? 'D' : 'F'} size="md" />
+                  <GradeBadge grade={demoScore >= 90 ? 'O' : demoScore >= 80 ? 'E' : demoScore >= 70 ? 'A' : demoScore >= 60 ? 'B' : demoScore >= 50 ? 'C' : demoScore >= 30 ? 'D' : 'F'} size="md" />
                   <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">
                     {demoScore >= 90 ? 'Outstanding Honors' : demoScore >= 80 ? 'Excellent Standing' : demoScore >= 65 ? 'Solid Standing' : 'Needs Optimization'}
                   </span>

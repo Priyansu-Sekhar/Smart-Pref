@@ -86,7 +86,7 @@ export function classifyScore(score) {
       advice: 'Focus more on studies. Reduce stress and improve sleep.',
     };
   }
-  if (score >= 40) {
+  if (score >= 30) {
     return {
       predicted_grade: 'D',
       performance_level: 'Below Average',
@@ -106,7 +106,7 @@ export function computeGradeProbabilities(score, std = 4.2) {
   const cdf70 = normalCdf(70, score, std);
   const cdf60 = normalCdf(60, score, std);
   const cdf50 = normalCdf(50, score, std);
-  const cdf40 = normalCdf(40, score, std);
+  const cdf30 = normalCdf(30, score, std);
 
   const raw = {
     O: Math.max(0, (1 - cdf90) * 100),
@@ -114,8 +114,8 @@ export function computeGradeProbabilities(score, std = 4.2) {
     A: Math.max(0, (cdf80 - cdf70) * 100),
     B: Math.max(0, (cdf70 - cdf60) * 100),
     C: Math.max(0, (cdf60 - cdf50) * 100),
-    D: Math.max(0, (cdf50 - cdf40) * 100),
-    F: Math.max(0, cdf40 * 100),
+    D: Math.max(0, (cdf50 - cdf30) * 100),
+    F: Math.max(0, cdf30 * 100),
   };
 
   const rounded = {};
@@ -132,6 +132,52 @@ export function computeGradeProbabilities(score, std = 4.2) {
   }
 
   return rounded;
+}
+
+const FAIL_GRADE_PROBABILITIES = { O: 0, E: 0, A: 0, B: 0, C: 0, D: 0, F: 100 };
+const FAIL_ADVICE = 'Urgent attention needed! Seek academic help immediately.';
+
+function isZeroPerformanceProfile(input) {
+  return (
+    input.study_hours === 0 &&
+    input.sleep_hours === 0 &&
+    input.attendance_rate === 0 &&
+    input.parent_education === 0 &&
+    input.extracurricular === 0
+  );
+}
+
+function isHighRiskFailProfile(input) {
+  return (
+    input.study_hours === 0 &&
+    input.sleep_hours <= 4 &&
+    input.attendance_rate <= 50 &&
+    input.stress_level >= 8 &&
+    input.extracurricular === 0
+  );
+}
+
+function applyFailProfileRules(result, input) {
+  if (isZeroPerformanceProfile(input)) {
+    return {
+      ...result,
+      predicted_score: 0,
+      predicted_grade: 'F',
+      grade_probabilities: FAIL_GRADE_PROBABILITIES,
+      performance_level: 'At Risk',
+      advice: FAIL_ADVICE,
+    };
+  }
+  if (isHighRiskFailProfile(input)) {
+    return {
+      ...result,
+      predicted_grade: 'F',
+      grade_probabilities: FAIL_GRADE_PROBABILITIES,
+      performance_level: 'At Risk',
+      advice: FAIL_ADVICE,
+    };
+  }
+  return result;
 }
 
 /**
@@ -153,17 +199,18 @@ export function localModelInference(input) {
     clean.age * 0.0492;
 
   const score = Math.round(clamp(rawScore, 12, 98.5) * 10) / 10;
-  const { predicted_grade, performance_level, advice } = classifyScore(score);
-  const grade_probabilities = computeGradeProbabilities(score, 4.2);
-
-  return {
-    predicted_score: score,
-    predicted_grade,
-    grade_probabilities,
-    performance_level,
-    advice,
-    source: 'local-simulation',
-  };
+  const classification = classifyScore(score);
+  return applyFailProfileRules(
+    {
+      predicted_score: score,
+      predicted_grade: classification.predicted_grade,
+      grade_probabilities: computeGradeProbabilities(score, 4.2),
+      performance_level: classification.performance_level,
+      advice: classification.advice,
+      source: 'local-simulation',
+    },
+    clean,
+  );
 }
 
 export const predictPerformance = async (studentData) => {
@@ -184,7 +231,7 @@ export const predictPerformance = async (studentData) => {
 
     if (response.ok) {
       const data = await response.json();
-      return { ...data, source: 'fastapi' };
+      return applyFailProfileRules({ ...data, source: 'fastapi' }, payload);
     }
     console.warn(`Backend API returned HTTP ${response.status}; using local surrogate model.`);
   } catch (err) {
