@@ -7,7 +7,6 @@ import {
   Lock,
   Eye,
   EyeOff,
-  Sparkles,
   Play,
   Pause,
 } from 'lucide-react';
@@ -46,7 +45,7 @@ export default function Login() {
     };
   }, []);
 
-  const { login, loginAsDemo } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget = location.state?.from?.pathname || '/dashboard';
@@ -93,11 +92,6 @@ export default function Login() {
     } else {
       setError(res?.error || 'Sign-in failed. Please verify your email and password.');
     }
-  };
-
-  const handleDemoAccess = (targetPath = redirectTarget) => {
-    loginAsDemo();
-    navigate(targetPath, { replace: true });
   };
 
   return (
@@ -262,6 +256,11 @@ export default function Login() {
           className={`pointer-events-none absolute -right-10 bottom-0 w-44 sm:w-64 h-44 sm:h-56 rounded-full bg-white/80 dark:bg-[#090A0D]/75 blur-2xl ${sceneAnimated ? 'animate-smoke-right' : ''
             }`}
         />
+
+
+        {/* Bottom Atmospheric Mist Blend */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 sm:h-14 bg-gradient-to-t from-white via-white/75 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/80 dark:to-transparent" />
+
       </div>
 
       {/* Live Scene Feedback Pill + Motion Toggle */}
@@ -292,7 +291,7 @@ export default function Login() {
       </div>
 
       {/* Centered Stacked Glassmorphic Cards */}
-      <div className="relative z-10 w-full max-w-[460px] space-y-3 top-19">
+      <div className="relative z-10 w-full max-w-[460px] space-y-3 top-[45px]">
         {/* Upper Primary Sign-In Card */}
         <div className=" px-6 py-7 sm:px-8 sm:py-8 text-center">
           <Link
@@ -393,20 +392,11 @@ export default function Login() {
               New to Smart-Perf°?
             </p>
             <p className="text-[11px] text-gray-600 dark:text-gray-300">
-              Try the AI live or create a student account.
+              Create your student account to start predicting.
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleDemoAccess('/dashboard')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 dark:bg-[#1C1F2A] text-[#111215] dark:text-white hover:bg-white border border-black/[0.06] dark:border-white/10 text-xs font-bold shadow-sm transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Demo Guest</span>
-            </button>
-
             <Link
               to="/register"
               state={location.state}

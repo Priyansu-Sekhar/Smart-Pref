@@ -15,8 +15,6 @@ import {
   Eye,
   EyeOff,
   ChevronDown,
-  Sparkles,
-  Activity,
 } from 'lucide-react';
 
 export default function Register() {
@@ -35,7 +33,7 @@ export default function Register() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { register, loginAsDemo } = useAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget = location.state?.from?.pathname || '/dashboard';
@@ -129,11 +127,6 @@ export default function Register() {
     } catch {}
 
     navigate(redirectTarget, { replace: true });
-  };
-
-  const handleQuickExplore = (targetPath) => {
-    loginAsDemo();
-    navigate(targetPath, { replace: true });
   };
 
   return (
@@ -453,36 +446,6 @@ export default function Register() {
               Log in
             </Link>
           </p>
-
-          <div className="pt-2 space-y-3">
-            <div className="relative flex items-center justify-center">
-              <div className="border-t border-gray-100 dark:border-white/[0.06] w-full" />
-              <span className="bg-white dark:bg-[#090A0D] px-3 text-[11px] text-gray-400 whitespace-nowrap">
-                Or explore immediately
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => handleQuickExplore('/dashboard')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13151C] border border-gray-200 dark:border-white/10 text-xs font-bold text-[#111215] dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#1C1E27] transition shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
-                title="Explore Dashboard as Demo Student"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#65A30D] dark:text-[#A3E635]" />
-                <span>Demo Guest</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickExplore('/predict')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#13151C] border border-gray-200 dark:border-white/10 text-xs font-bold text-[#111215] dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-[#1C1E27] transition shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
-                title="Open Live Performance Predictor"
-              >
-                <Activity className="w-3.5 h-3.5 text-[#1E6BFF]" />
-                <span>Live Predictor</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
