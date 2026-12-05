@@ -140,61 +140,62 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#090A0D] p-4 sm:p-8 transition-colors">
       <div className="w-full max-w-[1040px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Feature / Welcome Card */}
-        <div className="lg:col-span-6 bg-[#F2F4F7] dark:bg-[#13151C] rounded-[24px] p-6 sm:p-10 flex flex-col items-center justify-between text-center min-h-[340px] lg:min-h-[600px] relative overflow-hidden border border-black/[0.03] dark:border-white/[0.06]">
+        <div className="lg:col-span-6 rounded-[24px] p-6 sm:p-8 flex flex-col justify-between min-h-[380px] lg:min-h-[600px] relative overflow-hidden bg-[#0F172A] border border-black/[0.06] dark:border-white/[0.08] shadow-sm">
+          <img
+            src={`${import.meta.env.BASE_URL}register_study_desk.jpg`}
+            alt="Student studying late at dual-monitor desk"
+            className="absolute inset-0 w-full h-full object-cover object-center select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/95 via-[#090D16]/35 to-[#090D16]/65" />
+
           <Link
             to="/"
             className="inline-flex items-center gap-2 self-start z-10 group"
             aria-label="Back to Smart-Perf Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#A3E635]/25 text-[#4D7C0F] dark:text-[#A3E635] flex items-center justify-center group-hover:scale-105 transition">
+            <div className="w-8 h-8 rounded-lg bg-[#A3E635] text-[#111215] flex items-center justify-center group-hover:scale-105 transition shadow-sm">
               <GraduationCap className="w-4 h-4" />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-[#111215] dark:text-white">
+            <span className="text-sm font-extrabold tracking-tight text-white drop-shadow-sm">
               Smart-Perf°
             </span>
           </Link>
 
-          <div className="flex-1 flex flex-col items-center justify-center py-4 w-full">
-            <img
-              src={`${import.meta.env.BASE_URL}signup_3d_cube.jpg`}
-              alt="Smart-Perf AI academic forecasting cube"
-              className="w-full max-w-[260px] sm:max-w-[300px] object-contain select-none mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
-            />
-
-            <h2 className="mt-4 text-xl sm:text-2xl font-extrabold tracking-tight text-[#111215] dark:text-white">
+          <div className="z-10 mt-auto pt-24 space-y-4">
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug drop-shadow-sm">
               Join{' '}
-              <span className="text-[#78C814] dark:text-[#A3E635]">
+              <span className="text-[#A3E635]">
                 Smart-Perf° AI
               </span>{' '}
               grade forecasting
             </h2>
-          </div>
 
-          {/* 3-Column Benchmark Card */}
-          <div className="w-full max-w-[430px] bg-white dark:bg-[#1A1D27] border border-gray-100 dark:border-white/[0.06] rounded-2xl p-4 sm:p-5 grid grid-cols-3 divide-x divide-gray-100 dark:divide-white/[0.06] shadow-[0_6px_24px_-8px_rgba(0,0,0,0.06)] z-10">
-            <div className="px-2">
-              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
-                0.931 R²
-              </p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
-                RandomForest Fit
-              </p>
-            </div>
-            <div className="px-2">
-              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
-                7 Tiers
-              </p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
-                O–F Grade Scale
-              </p>
-            </div>
-            <div className="px-2">
-              <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
-                1,000+
-              </p>
-              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5 leading-tight">
-                Student Profiles
-              </p>
+            {/* 3-Column Benchmark Card */}
+            <div className="w-full bg-white/95 dark:bg-[#141722]/90 backdrop-blur-md border border-white/20 rounded-2xl p-4 grid grid-cols-3 divide-x divide-gray-200/80 dark:divide-white/10 text-center shadow-lg">
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  0.931 R²
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  RandomForest Fit
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  7 Tiers
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  O–F Grade Scale
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="text-sm sm:text-base font-extrabold text-[#111215] dark:text-white font-mono">
+                  1,000+
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">
+                  Student Profiles
+                </p>
+              </div>
             </div>
           </div>
         </div>
