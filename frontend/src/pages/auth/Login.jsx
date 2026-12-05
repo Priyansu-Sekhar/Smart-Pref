@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import AuthSceneLayout from '../../components/auth/AuthSceneLayout';
-import { GraduationCap, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import EditorialAuthLayout from '../../components/auth/EditorialAuthLayout';
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -12,7 +12,6 @@ export default function Login() {
   const [infoNotice, setInfoNotice] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const emailInputRef = useRef(null);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -44,122 +43,113 @@ export default function Login() {
     }
   };
 
+  const inputClass =
+    'w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F4F4F4] dark:bg-[#1F2230] border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#EA7332]/35 transition';
+
   return (
-    <AuthSceneLayout onDeskClick={() => emailInputRef.current?.focus()}>
-      {/* Upper Primary Sign-In Card */}
-      <div className="bg-white/92 dark:bg-[#13151C]/90 backdrop-blur-xl rounded-[24px] px-6 py-7 sm:px-8 sm:py-8 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.08)] border border-white/80 dark:border-white/10 text-center">
-        <Link
-          to="/"
-          className="w-10 h-10 mx-auto rounded-full bg-[#111215] dark:bg-white text-white dark:text-[#111215] flex items-center justify-center shadow-sm hover:scale-105 transition"
-          aria-label="Back to Smart-Perf Home"
-        >
-          <GraduationCap className="w-5 h-5" />
-        </Link>
+    <EditorialAuthLayout
+      actionTo="/register"
+      actionState={location.state}
+      actionTitle="Create Account"
+    >
+      <h1 className="text-[22px] sm:text-2xl font-extrabold leading-tight tracking-tight text-[#111215] dark:text-white">
+        Let&apos;s
+        <br />
+        Start Learning
+      </h1>
+      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+        Please sign in to continue predicting scores
+      </p>
 
-        <h1 className="mt-4 text-[22px] sm:text-2xl font-extrabold tracking-tight text-[#111215] dark:text-white">
-          Take the Leap into Smart-Perf°
-        </h1>
-        <p className="mt-1.5 text-xs sm:text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed max-w-xs mx-auto">
-          Sign in to predict exam scores, inspect grade probabilities, and track your study routine.
-        </p>
+      {error && (
+        <div className="mt-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 text-xs font-semibold">
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="mt-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/70 text-red-600 dark:text-red-300 text-xs font-semibold text-left">
-            {error}
-          </div>
-        )}
+      {infoNotice && (
+        <div className="mt-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+          {infoNotice}
+        </div>
+      )}
 
-        {infoNotice && (
-          <div className="mt-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold text-left">
-            {infoNotice}
-          </div>
-        )}
+      <form onSubmit={handleSubmit} className="mt-5 space-y-2.5">
+        <div className="relative">
+          <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Your Email"
+            autoComplete="email"
+            aria-label="Email address"
+            className={inputClass}
+            required
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-2.5 text-left">
-          <div className="relative">
-            <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-            <input
-              ref={emailInputRef}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@university.edu"
-              autoComplete="email"
-              aria-label="Email address"
-              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F4F5F7]/90 dark:bg-[#1C1F2B]/90 border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111215]/15 dark:focus:ring-white/20 transition"
-              required
-            />
-          </div>
-
-          <div className="relative">
-            <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              aria-label="Password"
-              className="w-full pl-11 pr-11 py-3 rounded-2xl bg-[#F4F5F7]/90 dark:bg-[#1C1F2B]/90 border border-black/[0.04] dark:border-white/[0.06] text-sm font-medium text-[#111215] dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111215]/15 dark:focus:ring-white/20 transition"
-              required
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-
+        <div className="relative">
+          <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <input
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Your Password"
+            autoComplete="current-password"
+            aria-label="Password"
+            className={`${inputClass} pr-11`}
+            required
+          />
           <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3.5 mt-1 rounded-full bg-[#111215] hover:bg-[#23252C] dark:bg-white dark:hover:bg-gray-200 text-white dark:text-[#111215] font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-70"
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
           >
-            {isLoading ? (
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <span>Sign in &amp; Predict</span>
-            )}
+            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
-        </form>
+        </div>
 
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full py-3.5 mt-1 rounded-2xl bg-[#EA7332] hover:bg-[#D96324] text-white font-bold text-sm shadow-sm shadow-[#EA7332]/25 transition flex items-center justify-center gap-2 disabled:opacity-70"
+        >
+          {isLoading ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <>
+              <span>Sign In</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="mt-4 text-center">
         <button
           type="button"
           onClick={() =>
             setInfoNotice(
-              'Password updates are available in My Profile once signed in, or you can create a new student account below.'
+              'Password updates are available in My Profile once signed in, or create a new student account below.'
             )
           }
-          className="mt-3 text-[11px] font-medium text-gray-400 hover:text-[#111215] dark:hover:text-gray-200 transition"
+          className="text-[11px] font-medium text-gray-400 hover:text-[#111215] dark:hover:text-gray-200 transition"
         >
           Need help signing in?
         </button>
       </div>
 
-      {/* Lower Frosted Secondary Action Bar */}
-      <div className="bg-white/65 dark:bg-[#13151C]/72 backdrop-blur-xl rounded-[20px] px-5 py-4 border border-white/75 dark:border-white/10 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.06)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="text-center sm:text-left">
-          <p className="text-xs font-bold text-[#111215] dark:text-white">
-            New to Smart-Perf°?
-          </p>
-          <p className="text-[11px] text-gray-600 dark:text-gray-300">
-            Create your student account to start predicting.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/register"
-            state={location.state}
-            className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/95 dark:bg-[#1C1F2A] text-[#111215] dark:text-white hover:bg-white border border-black/[0.06] dark:border-white/10 text-xs font-bold shadow-sm transition"
-          >
-            Create Account
-          </Link>
-        </div>
-      </div>
-    </AuthSceneLayout>
+      <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">
+        Don&apos;t Have An Account?{' '}
+        <Link
+          to="/register"
+          state={location.state}
+          className="font-bold text-[#111215] dark:text-white hover:text-[#EA7332] dark:hover:text-[#EA7332] transition"
+        >
+          Sign Up
+        </Link>
+      </p>
+    </EditorialAuthLayout>
   );
 }
