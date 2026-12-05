@@ -104,31 +104,30 @@ export default function Login() {
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setParallax({ x: 0, y: 0 })}
-      className="min-h-screen relative flex flex-col items-center justify-start pt-6 sm:pt-10 pb-52 sm:pb-64 md:pb-72 bg-white dark:bg-[#090A0D] overflow-hidden px-4 transition-colors"
+      className="min-h-screen relative flex flex-col items-center justify-start pt-6 sm:pt-10 pb-52 sm:pb-64 md:pb-72 bg-white dark:bg-[#090A0D] overflow-x-hidden px-4 transition-colors"
     >
-      {/* Living Pixel-Art Study Room Panorama (raised slightly, cropped bottom + smoky/blurry left & right edges) */}
-      <div className="absolute inset-x-0 bottom-8 sm:bottom-12 md:bottom-14 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-white dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-[#090A0D]">
+      {/* Living Pixel-Art Study Room Panorama (raised slightly, bottom overflow hidden + smoky/blurry left & right edges) */}
+      <div className="absolute inset-x-0 bottom-8 sm:bottom-12 md:bottom-14 flex justify-center overflow-hidden bg-gradient-to-b from-white via-[#B8CCD2]/45 to-transparent dark:from-[#090A0D] dark:via-[#141B22]/60 dark:to-transparent">
         <div
-          className="relative w-full max-w-[1400px] aspect-[1000/268] overflow-hidden transition-transform duration-300 ease-out"
+          className="relative w-full max-w-[1400px] aspect-[1000/267] overflow-hidden transition-transform duration-300 ease-out"
           style={{
             transform: sceneAnimated
-              ? `translate3d(${parallax.x}px, ${parallax.y}px, 0)`
+              ? `translate3d(${parallax.x}px, 0px, 0)`
               : 'none',
           }}
         >
-          {/* Cropped bottom (~11% clipped cleanly below floor line) */}
+          {/* Natural 1000x300 aspect overflows bottom 33px and is clipped cleanly by overflow-hidden */}
           <img
             src={`${import.meta.env.BASE_URL}signin_pixel_room.png`}
             alt="Interactive pixel-art study desk room"
             style={{ imageRendering: 'pixelated' }}
-            className="w-full h-[112%] object-cover object-top select-none pointer-events-none dark:opacity-65"
+            className="w-full h-auto block select-none pointer-events-none dark:opacity-65"
           />
 
           {/* Ambient Sunbeam through Left Window */}
           <div
-            className={`pointer-events-none absolute left-[10%] top-[16%] w-[20%] h-[58%] bg-gradient-to-br from-amber-100/25 via-white/10 to-transparent skew-x-12 ${
-              sceneAnimated ? 'animate-pulse' : 'opacity-40'
-            }`}
+            className={`pointer-events-none absolute left-[10%] top-[16%] w-[20%] h-[58%] bg-gradient-to-br from-amber-100/25 via-white/10 to-transparent skew-x-12 ${sceneAnimated ? 'animate-pulse' : 'opacity-40'
+              }`}
           />
 
           {/* Interactive Hotspot 1: Sticky-Note Study Board */}
@@ -160,16 +159,14 @@ export default function Login() {
           >
             {/* Monitor glow */}
             <span
-              className={`pointer-events-none absolute left-[20%] top-[18%] w-[36%] h-[40%] bg-sky-300/30 blur-sm ${
-                sceneAnimated ? 'animate-pulse' : ''
-              }`}
+              className={`pointer-events-none absolute left-[20%] top-[18%] w-[36%] h-[40%] bg-sky-300/30 blur-sm ${sceneAnimated ? 'animate-pulse' : ''
+                }`}
             />
             {/* Desk lamp warm glow */}
             {lampWarm && (
               <span
-                className={`pointer-events-none absolute right-[8%] top-[14%] w-[32%] h-[42%] rounded-full bg-amber-300/45 blur-md ${
-                  sceneAnimated ? 'animate-pulse' : ''
-                }`}
+                className={`pointer-events-none absolute right-[8%] top-[14%] w-[32%] h-[42%] rounded-full bg-amber-300/45 blur-md ${sceneAnimated ? 'animate-pulse' : ''
+                  }`}
               />
             )}
           </button>
@@ -183,7 +180,7 @@ export default function Login() {
             }}
             title="Say hi to your study buddy"
             aria-label="Study dog"
-            className="absolute left-[46.5%] top-[73%] w-[6.5%] h-[16%] rounded-sm hover:bg-white/10 transition cursor-pointer"
+            className="absolute left-[46.5%] top-[83%] w-[6.5%] h-[16%] rounded-sm hover:bg-white/10 transition cursor-pointer"
           >
             {petHeartKey > 0 && (
               <span
@@ -204,31 +201,27 @@ export default function Login() {
             }}
             title="Click aquarium to spawn bubbles"
             aria-label="Interactive pixel aquarium"
-            className="absolute left-[62.5%] top-[32%] w-[18%] h-[21%] overflow-hidden hover:ring-2 hover:ring-emerald-300/80 transition cursor-pointer"
+            className="absolute left-[62.5%] top-[42%] w-[18%] h-[21%] overflow-hidden hover:ring-2 hover:ring-emerald-300/80 transition cursor-pointer"
           >
             {/* Pixel fish swimming */}
             <span
-              className={`pointer-events-none absolute top-[38%] left-[18%] w-2.5 h-1.5 bg-amber-300 shadow-[2px_0_0_#f97316] ${
-                sceneAnimated ? 'animate-pixel-fish' : ''
-              }`}
+              className={`pointer-events-none absolute top-[38%] left-[18%] w-2.5 h-1.5 bg-amber-300 shadow-[2px_0_0_#f97316] ${sceneAnimated ? 'animate-pixel-fish' : ''
+                }`}
             />
             {/* Continuous rising pixel bubbles */}
             <span
-              className={`pointer-events-none absolute bottom-[12%] left-[22%] w-1 h-1 bg-white/85 ${
-                sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
-              }`}
+              className={`pointer-events-none absolute bottom-[12%] left-[22%] w-1 h-1 bg-white/85 ${sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
+                }`}
             />
             <span
               style={{ animationDelay: '0.9s' }}
-              className={`pointer-events-none absolute bottom-[10%] left-[48%] w-1.5 h-1.5 bg-cyan-100/80 ${
-                sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
-              }`}
+              className={`pointer-events-none absolute bottom-[10%] left-[48%] w-1.5 h-1.5 bg-cyan-100/80 ${sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
+                }`}
             />
             <span
               style={{ animationDelay: '1.7s' }}
-              className={`pointer-events-none absolute bottom-[14%] left-[76%] w-1 h-1 bg-white/90 ${
-                sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
-              }`}
+              className={`pointer-events-none absolute bottom-[14%] left-[76%] w-1 h-1 bg-white/90 ${sceneAnimated ? 'animate-pixel-bubble' : 'opacity-40'
+                }`}
             />
             {bubbleBurst > 0 && (
               <span
@@ -252,9 +245,8 @@ export default function Login() {
         />
         <div className="pointer-events-none absolute inset-y-0 left-0 w-28 sm:w-52 md:w-64 bg-gradient-to-r from-white via-white/75 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/80 dark:to-transparent" />
         <div
-          className={`pointer-events-none absolute -left-10 bottom-0 w-44 sm:w-64 h-44 sm:h-56 rounded-full bg-white/80 dark:bg-[#090A0D]/75 blur-2xl ${
-            sceneAnimated ? 'animate-smoke-left' : ''
-          }`}
+          className={`pointer-events-none absolute -left-10 bottom-0 w-44 sm:w-64 h-44 sm:h-56 rounded-full bg-white/80 dark:bg-[#090A0D]/75 blur-2xl ${sceneAnimated ? 'animate-smoke-left' : ''
+            }`}
         />
 
         {/* Right Smoky + Feathered Blur Edge */}
@@ -267,13 +259,9 @@ export default function Login() {
         />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-28 sm:w-52 md:w-64 bg-gradient-to-l from-white via-white/75 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/80 dark:to-transparent" />
         <div
-          className={`pointer-events-none absolute -right-10 bottom-0 w-44 sm:w-64 h-44 sm:h-56 rounded-full bg-white/80 dark:bg-[#090A0D]/75 blur-2xl ${
-            sceneAnimated ? 'animate-smoke-right' : ''
-          }`}
+          className={`pointer-events-none absolute -right-10 bottom-0 w-44 sm:w-64 h-44 sm:h-56 rounded-full bg-white/80 dark:bg-[#090A0D]/75 blur-2xl ${sceneAnimated ? 'animate-smoke-right' : ''
+            }`}
         />
-
-        {/* Bottom Atmospheric Mist Blend */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 sm:h-14 bg-gradient-to-t from-white via-white/75 to-transparent dark:from-[#090A0D] dark:via-[#090A0D]/80 dark:to-transparent" />
       </div>
 
       {/* Live Scene Feedback Pill + Motion Toggle */}
@@ -304,9 +292,9 @@ export default function Login() {
       </div>
 
       {/* Centered Stacked Glassmorphic Cards */}
-      <div className="relative z-10 w-full max-w-[460px] space-y-3">
+      <div className="relative z-10 w-full max-w-[460px] space-y-3 top-19">
         {/* Upper Primary Sign-In Card */}
-        <div className="bg-white/92 dark:bg-[#13151C]/90 backdrop-blur-xl rounded-[24px] px-6 py-7 sm:px-8 sm:py-8 shadow-[0_20px_50px_-14px_rgba(0,0,0,0.08)] border border-white/80 dark:border-white/10 text-center">
+        <div className=" px-6 py-7 sm:px-8 sm:py-8 text-center">
           <Link
             to="/"
             className="w-10 h-10 mx-auto rounded-full bg-[#111215] dark:bg-white text-white dark:text-[#111215] flex items-center justify-center shadow-sm hover:scale-105 transition"
