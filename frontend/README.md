@@ -55,6 +55,6 @@ Creates an optimized static bundle in the `dist` directory.
 ### 4. Running the Backend (Optional)
 To connect live predictions directly to FastAPI:
 ```bash
-cd "../backend/Capstone Project/app"
-uvicorn main:app --reload --port 8000
+cd "../backend/Capstone-Project"
+uvicorn app.main:app --reload --port 8000
 ```

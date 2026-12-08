@@ -9,9 +9,10 @@ APP_DIR = os.path.join(BASE_DIR, "app")
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
-# Use isolated temp DB for auth tests so local dev DB stays untouched
+# Use isolated temp DB for auth tests so local dev / production DB stays untouched
 _tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _tmp_db.close()
+os.environ["DATABASE_URL"] = ""
 os.environ["SMARTPERF_AUTH_DB"] = _tmp_db.name
 
 from fastapi import HTTPException  # noqa: E402
@@ -26,6 +27,7 @@ from main import (  # noqa: E402
     ProfileUpdateRequest,
     RegisterRequest,
     StudentInput,
+    _classify_score,
     auth_change_password,
     auth_login,
     auth_logout,
@@ -75,6 +77,52 @@ def test_health_and_info():
 
 
 def test_predictions_and_bounds():
+    assert _classify_score(34.99)[0] == "F"
+    assert _classify_score(35.0)[0] == "D"
+
+    zero_profile = predict(
+        StudentInput(
+            study_hours=0,
+            sleep_hours=0,
+            attendance_rate=0,
+            stress_level=1,
+            parent_education=0,
+            extracurricular=0,
+            age=15,
+        )
+    )
+    assert zero_profile.predicted_score == 0.0
+    assert zero_profile.predicted_grade == "F"
+    assert zero_profile.grade_probabilities["F"] == 100.0
+
+    severe_fail_profile = predict(
+        StudentInput(
+            study_hours=0,
+            sleep_hours=0,
+            attendance_rate=0,
+            stress_level=10,
+            parent_education=1,
+            extracurricular=0,
+            age=20,
+        )
+    )
+    assert 35.0 <= severe_fail_profile.predicted_score <= 37.0
+    assert severe_fail_profile.predicted_grade == "F"
+    assert severe_fail_profile.grade_probabilities["F"] == 100.0
+
+    high_risk_profile = StudentInput(
+        study_hours=0,
+        sleep_hours=4,
+        attendance_rate=50,
+        stress_level=8,
+        parent_education=1,
+        extracurricular=0,
+        age=20,
+    )
+    high_risk_prediction = predict(high_risk_profile)
+    assert high_risk_prediction.predicted_score >= 35
+    assert high_risk_prediction.predicted_grade == "D"
+
     cases = [
         ("Topper", dict(study_hours=12.0, sleep_hours=8.0, attendance_rate=98.0, stress_level=1, parent_education=3, extracurricular=1, age=20)),
         ("Average", dict(study_hours=4.5, sleep_hours=7.0, attendance_rate=72.0, stress_level=5, parent_education=1, extracurricular=0, age=19)),

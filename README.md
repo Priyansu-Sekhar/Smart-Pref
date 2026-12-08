@@ -12,7 +12,7 @@ Student Academic Performance Prediction & Analytics Platform built with **React 
 ```text
 Smart-Perf/
 ├── .github/workflows/deploy-pages.yml   # GitHub Actions build & deploy for GitHub Pages
-├── backend/Capstone Project/
+├── backend/Capstone-Project/
 │   ├── app/main.py                      # FastAPI ML inference, auth & persistence API
 │   ├── app/db.py                        # Dual PostgreSQL (Supabase pooler) & SQLite layer
 │   ├── database/schema.sql              # Production PostgreSQL schema + RLS
@@ -36,14 +36,15 @@ Smart-Perf/
 
 ### 1. Backend (FastAPI)
 ```bash
-cd "backend/Capstone Project"
+cd "backend/Capstone-Project"
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-- Optional environment file: copy `backend/Capstone Project/.env.example` to `.env` and set `DATABASE_URL` and `ALLOWED_ORIGINS`.
+- Or run directly from the repository root: `python -m uvicorn app.main:app --reload --port 8000`
+- Optional environment file: copy `backend/Capstone-Project/.env.example` to `.env` and set `DATABASE_URL` and `ALLOWED_ORIGINS`.
 - Run backend tests:
   ```bash
-  python "backend/Capstone Project/src/test_backend.py"
+  python "backend/Capstone-Project/src/test_backend.py"
   ```
 
 ### 2. Frontend (React + Vite)
@@ -60,7 +61,7 @@ npm run dev
 ## Production Deployment
 
 1. **Backend (Render / Railway / Fly.io)**:
-   - Root directory: `backend/Capstone Project`
+   - Root directory: `backend/Capstone-Project`
    - Build command: `pip install -r requirements.txt`
    - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
    - Environment variables:

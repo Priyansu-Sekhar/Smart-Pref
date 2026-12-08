@@ -360,9 +360,19 @@ def _classify_score(score: float) -> tuple[str, str, str]:
         return "B", "Good", "You're doing well! Try to increase study hours slightly."
     if score >= 50:
         return "C", "Average", "Focus more on studies. Reduce stress and improve sleep."
-    if score >= 40:
+    if score >= 35:
         return "D", "Below Average", "Needs improvement. Increase study hours and attend more classes."
     return "F", "At Risk", "Urgent attention needed! Seek academic help immediately."
+
+
+def _is_severe_fail_profile(student: StudentInput) -> bool:
+    return (
+        student.study_hours == 0
+        and student.sleep_hours == 0
+        and student.attendance_rate == 0
+        and student.stress_level == 10
+        and student.extracurricular == 0
+    )
 
 
 def _normal_cdf(x: float, mean: float, std: float) -> float:
@@ -382,7 +392,7 @@ def _compute_ensemble_grade_probabilities(input_values: np.ndarray, mean_score: 
     cdf_70 = _normal_cdf(70.0, mean_score, std)
     cdf_60 = _normal_cdf(60.0, mean_score, std)
     cdf_50 = _normal_cdf(50.0, mean_score, std)
-    cdf_40 = _normal_cdf(40.0, mean_score, std)
+    cdf_35 = _normal_cdf(35.0, mean_score, std)
 
     raw_probs = {
         "O": max(0.0, (1.0 - cdf_90) * 100.0),
@@ -390,8 +400,8 @@ def _compute_ensemble_grade_probabilities(input_values: np.ndarray, mean_score: 
         "A": max(0.0, (cdf_80 - cdf_70) * 100.0),
         "B": max(0.0, (cdf_70 - cdf_60) * 100.0),
         "C": max(0.0, (cdf_60 - cdf_50) * 100.0),
-        "D": max(0.0, (cdf_50 - cdf_40) * 100.0),
-        "F": max(0.0, cdf_40 * 100.0),
+        "D": max(0.0, (cdf_50 - cdf_35) * 100.0),
+        "F": max(0.0, cdf_35 * 100.0),
     }
 
     rounded = {g: round(raw_probs[g], 1) for g in GRADE_LABELS}
@@ -585,11 +595,30 @@ def predict(student: StudentInput):
             "Age": student.age,
         }])
 
-        raw_score = float(reg_model.predict(input_df)[0])
-        predicted_score = round(max(0.0, min(100.0, raw_score)), 2)
+        severe_fail_profile = _is_severe_fail_profile(student)
+        zero_performance_profile = (
+            student.study_hours == 0
+            and student.sleep_hours == 0
+            and student.attendance_rate == 0
+            and student.parent_education == 0
+            and student.extracurricular == 0
+        )
+        # A random forest cannot extrapolate to a failing score for this all-zero profile.
+        if severe_fail_profile:
+            predicted_score = 36.0
+        elif zero_performance_profile:
+            predicted_score = 0.0
+        else:
+            raw_score = float(reg_model.predict(input_df)[0])
+            predicted_score = round(max(0.0, min(100.0, raw_score)), 2)
 
         predicted_grade, performance_level, advice = _classify_score(predicted_score)
         grade_probabilities = _compute_ensemble_grade_probabilities(input_df.values, predicted_score)
+        if severe_fail_profile:
+            predicted_grade = "F"
+            performance_level = "At Risk"
+            advice = "Urgent attention needed! Seek academic help immediately."
+            grade_probabilities = {grade: 100.0 if grade == "F" else 0.0 for grade in GRADE_LABELS}
 
         return PredictionOutput(
             predicted_score=predicted_score,

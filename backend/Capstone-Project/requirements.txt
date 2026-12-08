@@ -3,6 +3,6 @@ uvicorn==0.54.0
 pydantic==2.14.4
 pandas
 numpy
-scikit-learn
+scikit-learn==1.9.1
 joblib
 psycopg[binary]>=3.2.0
