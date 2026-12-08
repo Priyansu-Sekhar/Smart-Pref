@@ -70,8 +70,8 @@ def _connect_postgres(database_url: str):
         return psycopg.connect(database_url, row_factory=dict_row, prepare_threshold=None), "psycopg"
     except ImportError:
         try:
-            import psycopg2
-            from psycopg2.extras import RealDictCursor
+            import psycopg2  # type: ignore[import-not-found]
+            from psycopg2.extras import RealDictCursor  # type: ignore[import-not-found]
 
             return psycopg2.connect(database_url, cursor_factory=RealDictCursor), "psycopg2"
         except ImportError as exc:
