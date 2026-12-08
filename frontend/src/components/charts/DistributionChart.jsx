@@ -4,11 +4,11 @@ import { MODEL_ANALYTICS_FALLBACK } from '../../services/api';
 
 const GRADE_META = [
   { grade: 'O', label: 'Grade O', color: '#8B5CF6' },
-  { grade: 'E', label: 'Grade E', color: '#EC4899' },
+  { grade: 'E', label: 'Grade E', color: '#10B981' },
   { grade: 'A', label: 'Grade A', color: '#3B82F6' },
   { grade: 'B', label: 'Grade B', color: '#06B6D4' },
-  { grade: 'C', label: 'Grade C', color: '#10B981' },
-  { grade: 'D', label: 'Grade D', color: '#F59E0B' },
+  { grade: 'C', label: 'Grade C', color: '#F59E0B' },
+  { grade: 'D', label: 'Grade D', color: '#F97316' },
   { grade: 'F', label: 'Grade F', color: '#EF4444' },
 ];
 

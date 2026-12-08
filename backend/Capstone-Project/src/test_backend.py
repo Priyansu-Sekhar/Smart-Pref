@@ -95,20 +95,35 @@ def test_predictions_and_bounds():
     assert zero_profile.predicted_grade == "F"
     assert zero_profile.grade_probabilities["F"] == 100.0
 
-    severe_fail_profile = predict(
+    for stress_val in (8, 9, 10):
+        severe_fail_profile = predict(
+            StudentInput(
+                study_hours=0,
+                sleep_hours=0,
+                attendance_rate=0,
+                stress_level=stress_val,
+                parent_education=1,
+                extracurricular=0,
+                age=20,
+            )
+        )
+        assert severe_fail_profile.predicted_score < 35.0
+        assert severe_fail_profile.predicted_grade == "F"
+        assert severe_fail_profile.grade_probabilities["F"] == 100.0
+
+    ui_fail_profile = predict(
         StudentInput(
             study_hours=0,
-            sleep_hours=0,
+            sleep_hours=2,
             attendance_rate=0,
             stress_level=10,
-            parent_education=1,
+            parent_education=0,
             extracurricular=0,
             age=20,
         )
     )
-    assert 35.0 <= severe_fail_profile.predicted_score <= 37.0
-    assert severe_fail_profile.predicted_grade == "F"
-    assert severe_fail_profile.grade_probabilities["F"] == 100.0
+    assert ui_fail_profile.predicted_score < 35.0
+    assert ui_fail_profile.predicted_grade == "F"
 
     high_risk_profile = StudentInput(
         study_hours=0,

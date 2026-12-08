@@ -12,7 +12,7 @@ export default function GradeProbBar({ probabilities = {} }) {
     { key: 'B', label: 'Grade B (Good)', color: '#06B6D4', bg: 'bg-cyan-500' },
     { key: 'C', label: 'Grade C (Average)', color: '#F59E0B', bg: 'bg-amber-500' },
     { key: 'D', label: 'Grade D (Pass)', color: '#F97316', bg: 'bg-orange-500' },
-    { key: 'F', label: 'Grade F (Fail)', color: '#FF0011', bg: 'bg-red-500' },
+    { key: 'F', label: 'Grade F (Fail)', color: '#EF4444', bg: 'bg-red-500' },
   ];
 
   return (

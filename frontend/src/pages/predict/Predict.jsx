@@ -76,7 +76,15 @@ export default function Predict() {
   }, [inputs]);
 
   const handleChange = (field, val) => {
-    setInputs((prev) => ({ ...prev, [field]: val }));
+    setInputs((prev) => {
+      const next = { ...prev, [field]: val };
+      if (field === 'study_hours' && next.study_hours + next.sleep_hours > 24) {
+        next.sleep_hours = Math.max(0, Number((24 - next.study_hours).toFixed(1)));
+      } else if (field === 'sleep_hours' && next.study_hours + next.sleep_hours > 24) {
+        next.study_hours = Math.max(0, Number((24 - next.sleep_hours).toFixed(1)));
+      }
+      return next;
+    });
     setSaveSuccess(false);
   };
 
@@ -218,7 +226,7 @@ export default function Predict() {
             </div>
             <input
               type="range"
-              min="2"
+              min="0"
               max="14"
               step="0.5"
               value={inputs.sleep_hours}
@@ -226,7 +234,7 @@ export default function Predict() {
               className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-gray-400">
-              <span>2 hrs</span>
+              <span>0 hrs</span>
               <span>Restorative sleep time</span>
               <span>14 hrs</span>
             </div>

@@ -155,33 +155,36 @@ function isSevereFailProfile(input) {
     input.study_hours === 0 &&
     input.sleep_hours === 0 &&
     input.attendance_rate === 0 &&
-    input.stress_level === 10 &&
+    input.stress_level >= 8 &&
+    input.stress_level <= 10 &&
     input.extracurricular === 0
   );
 }
 
-function applySpecialProfileRules(result, input) {
-  if (isSevereFailProfile(input)) {
-    return {
-      ...result,
-      predicted_score: 36,
-      predicted_grade: 'F',
-      grade_probabilities: FAIL_GRADE_PROBABILITIES,
-      performance_level: 'At Risk',
-      advice: FAIL_ADVICE,
-    };
-  }
+function calibrateFallbackScore(rawScore, input) {
   if (isZeroPerformanceProfile(input)) {
-    return {
-      ...result,
-      predicted_score: 0,
-      predicted_grade: 'F',
-      grade_probabilities: FAIL_GRADE_PROBABILITIES,
-      performance_level: 'At Risk',
-      advice: FAIL_ADVICE,
-    };
+    return 0;
   }
-  return result;
+
+  let penalty = 0;
+  if (input.attendance_rate < 40) {
+    penalty += (40 - input.attendance_rate) * 0.55;
+  }
+  if (input.study_hours < 0.5) {
+    penalty += ((0.5 - input.study_hours) / 0.5) * 6.0;
+  }
+  if (input.sleep_hours < 4.0) {
+    penalty += (4.0 - input.sleep_hours) * 1.5;
+  }
+  if (input.study_hours <= 0.5 && input.attendance_rate < 50 && input.stress_level >= 8) {
+    penalty += (input.stress_level - 7) * 2.0;
+  }
+
+  let calibrated = Math.round(clamp(rawScore - penalty, 0, 98.5) * 10) / 10;
+  if (isSevereFailProfile(input) && calibrated >= 35) {
+    calibrated = 15;
+  }
+  return calibrated;
 }
 
 /**
@@ -190,11 +193,17 @@ function applySpecialProfileRules(result, input) {
  */
 export function localModelInference(input) {
   const clean = sanitizeInput(input);
+  const zeroProfile = isZeroPerformanceProfile(clean);
+  const severeFail = isSevereFailProfile(clean);
+
+  // Diminishing returns above 10h/day matches the trained RandomForest saturation curve
+  const effectiveStudy =
+    clean.study_hours <= 10 ? clean.study_hours : 10 + (clean.study_hours - 10) * 0.25;
 
   // Fitted regression surrogate weights aligned with trained RandomForestRegressor
   const rawScore =
     40.6422 +
-    clean.study_hours * 2.337 +
+    effectiveStudy * 2.337 +
     clean.sleep_hours * 1.6998 +
     clean.attendance_rate * 0.1599 -
     clean.stress_level * 1.3501 +
@@ -202,19 +211,17 @@ export function localModelInference(input) {
     clean.extracurricular * 2.3515 -
     clean.age * 0.0492;
 
-  const score = Math.round(clamp(rawScore, 12, 98.5) * 10) / 10;
+  const score = calibrateFallbackScore(rawScore, clean);
   const classification = classifyScore(score);
-  return applySpecialProfileRules(
-    {
-      predicted_score: score,
-      predicted_grade: classification.predicted_grade,
-      grade_probabilities: computeGradeProbabilities(score, 4.2),
-      performance_level: classification.performance_level,
-      advice: classification.advice,
-      source: 'local-simulation',
-    },
-    clean,
-  );
+  const forceFullFail = zeroProfile || severeFail;
+  return {
+    predicted_score: score,
+    predicted_grade: classification.predicted_grade,
+    grade_probabilities: forceFullFail ? FAIL_GRADE_PROBABILITIES : computeGradeProbabilities(score, 4.2),
+    performance_level: classification.performance_level,
+    advice: forceFullFail ? FAIL_ADVICE : classification.advice,
+    source: 'local-simulation',
+  };
 }
 
 export const predictPerformance = async (studentData) => {
@@ -235,7 +242,7 @@ export const predictPerformance = async (studentData) => {
 
     if (response.ok) {
       const data = await response.json();
-      return applySpecialProfileRules({ ...data, source: 'fastapi' }, payload);
+      return { ...data, source: 'fastapi' };
     }
     console.warn(`Backend API returned HTTP ${response.status}; using local surrogate model.`);
   } catch (err) {

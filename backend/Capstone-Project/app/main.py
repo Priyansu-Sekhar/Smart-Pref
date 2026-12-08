@@ -365,14 +365,42 @@ def _classify_score(score: float) -> tuple[str, str, str]:
     return "F", "At Risk", "Urgent attention needed! Seek academic help immediately."
 
 
+def _is_zero_performance_profile(student: StudentInput) -> bool:
+    return (
+        student.study_hours == 0
+        and student.sleep_hours == 0
+        and student.attendance_rate == 0
+        and student.parent_education == 0
+        and student.extracurricular == 0
+    )
+
+
 def _is_severe_fail_profile(student: StudentInput) -> bool:
     return (
         student.study_hours == 0
         and student.sleep_hours == 0
         and student.attendance_rate == 0
-        and student.stress_level == 10
+        and 8 <= student.stress_level <= 10
         and student.extracurricular == 0
     )
+
+
+def _calibrate_predicted_score(raw_score: float, student: StudentInput) -> float:
+    """Apply smooth out-of-distribution penalties when inputs fall below the training floor."""
+    if _is_zero_performance_profile(student):
+        return 0.0
+
+    penalty = 0.0
+    if student.attendance_rate < 40.0:
+        penalty += (40.0 - student.attendance_rate) * 0.55
+    if student.study_hours < 0.5:
+        penalty += ((0.5 - student.study_hours) / 0.5) * 6.0
+    if student.sleep_hours < 4.0:
+        penalty += (4.0 - student.sleep_hours) * 1.5
+    if student.study_hours <= 0.5 and student.attendance_rate < 50.0 and student.stress_level >= 8:
+        penalty += (student.stress_level - 7) * 2.0
+
+    return round(max(0.0, min(100.0, raw_score - penalty)), 2)
 
 
 def _normal_cdf(x: float, mean: float, std: float) -> float:
@@ -595,30 +623,19 @@ def predict(student: StudentInput):
             "Age": student.age,
         }])
 
-        severe_fail_profile = _is_severe_fail_profile(student)
-        zero_performance_profile = (
-            student.study_hours == 0
-            and student.sleep_hours == 0
-            and student.attendance_rate == 0
-            and student.parent_education == 0
-            and student.extracurricular == 0
-        )
-        # A random forest cannot extrapolate to a failing score for this all-zero profile.
-        if severe_fail_profile:
-            predicted_score = 36.0
-        elif zero_performance_profile:
+        if _is_zero_performance_profile(student):
             predicted_score = 0.0
         else:
             raw_score = float(reg_model.predict(input_df)[0])
-            predicted_score = round(max(0.0, min(100.0, raw_score)), 2)
+            predicted_score = _calibrate_predicted_score(raw_score, student)
+            if _is_severe_fail_profile(student) and predicted_score >= 35.0:
+                predicted_score = 15.0
 
         predicted_grade, performance_level, advice = _classify_score(predicted_score)
-        grade_probabilities = _compute_ensemble_grade_probabilities(input_df.values, predicted_score)
-        if severe_fail_profile:
-            predicted_grade = "F"
-            performance_level = "At Risk"
-            advice = "Urgent attention needed! Seek academic help immediately."
+        if _is_zero_performance_profile(student) or _is_severe_fail_profile(student):
             grade_probabilities = {grade: 100.0 if grade == "F" else 0.0 for grade in GRADE_LABELS}
+        else:
+            grade_probabilities = _compute_ensemble_grade_probabilities(input_df.values, predicted_score)
 
         return PredictionOutput(
             predicted_score=predicted_score,
