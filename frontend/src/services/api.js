@@ -4,7 +4,10 @@
  * Includes calibrated client-side fallback aligned with RandomForestRegressor weights.
  */
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+const DEFAULT_API_URL = import.meta.env.PROD
+  ? 'https://smart-pref.onrender.com'
+  : 'http://localhost:8000';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
 const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(API_BASE_URL);
 const API_TIMEOUTS = {
   health: IS_LOCAL_API ? 1500 : 8000,
