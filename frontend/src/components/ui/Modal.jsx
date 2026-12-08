@@ -15,6 +15,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
             {title}
           </h3>
           <button
+            type="button"
             onClick={onClose}
             className="p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-primary-700 transition"
             aria-label="Close modal"

@@ -208,7 +208,6 @@ export default function Profile() {
       e.stopPropagation();
     }
     setModalError('');
-    setNewTool({ name: '', short: '' });
     if (sectionKey === 'hero') {
       setDraft({
         badgeLabel: bentoPrefs.badgeLabel,
@@ -291,8 +290,12 @@ export default function Profile() {
         currentYear: draft.currentYear || '2nd Year',
         tagline: draft.tagline?.trim() || 'Optimizing academic trajectory & model accuracy',
       };
-      setFormData(nextForm);
-      await updateProfile(nextForm);
+      const res = await updateProfile(nextForm);
+      if (res && !res.ok) {
+        setModalError(res.error || 'Could not update profile.');
+        return;
+      }
+      setFormData(res?.user ? { ...nextForm, ...res.user } : nextForm);
       persistBento({
         ...bentoPrefs,
         badgeLabel: draft.badgeLabel?.trim() || 'Smart-Perf ID',
@@ -470,8 +473,13 @@ export default function Profile() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-2.5">
           {/* 1. HERO IDENTITY TILE (Left 6 cols) */}
           <div
+            onClick={(e) => {
+              if (editMode && !e.target.closest('a, button')) {
+                openSectionEditor('hero', e);
+              }
+            }}
             className={`group md:col-span-6 relative rounded-[22px] sm:rounded-[24px] p-5 sm:p-7 bg-gradient-to-br from-[#F2F2F4] via-[#E6E6E9] to-[#D8D8DD] dark:from-[#1B1D26] dark:via-[#161820] dark:to-[#111319] flex flex-col justify-between min-h-[300px] sm:min-h-[345px] overflow-hidden ${
-              editMode ? 'ring-2 ring-emerald-500/70' : ''
+              editMode ? 'ring-2 ring-emerald-500/70 cursor-pointer' : ''
             }`}
           >
             <div className="pointer-events-none absolute -right-10 bottom-6 w-52 h-52 rounded-full bg-white/60 dark:bg-white/[0.04] blur-2xl" />
@@ -537,8 +545,13 @@ export default function Profile() {
           <div className="md:col-span-3 flex flex-col gap-2 sm:gap-2.5">
             {/* Portrait Tile */}
             <div
+              onClick={(e) => {
+                if (editMode && !e.target.closest('button')) {
+                  openSectionEditor('portrait', e);
+                }
+              }}
               className={`group relative rounded-[22px] sm:rounded-[24px] bg-[#ECECEE] dark:bg-[#191B24] overflow-hidden flex-1 min-h-[215px] flex items-center justify-center ${
-                editMode ? 'ring-2 ring-emerald-500/70' : ''
+                editMode ? 'ring-2 ring-emerald-500/70 cursor-pointer' : ''
               }`}
             >
               <div className="absolute top-3 left-3 z-20">{renderEditButton('portrait', 'Edit Portrait')}</div>
@@ -576,6 +589,9 @@ export default function Profile() {
             {/* Score Forecast Tile */}
             <Link
               to={bentoPrefs.forecastLink || '/predict'}
+              onClick={(e) => {
+                if (editMode) openSectionEditor('forecast', e);
+              }}
               className={`group relative rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 bg-[#EAEAECE6] hover:bg-[#E1E1E6] dark:bg-[#181A23] dark:hover:bg-[#1E212B] transition flex flex-col justify-between min-h-[120px] ${
                 editMode ? 'ring-2 ring-emerald-500/70' : ''
               }`}
@@ -606,8 +622,13 @@ export default function Profile() {
           <div className="md:col-span-3 flex flex-col gap-2 sm:gap-2.5">
             {/* Status Tile */}
             <div
+              onClick={(e) => {
+                if (editMode && !e.target.closest('button')) {
+                  openSectionEditor('status', e);
+                }
+              }}
               className={`group relative rounded-[20px] sm:rounded-[22px] px-4 py-3.5 bg-[#EAEAECE6] dark:bg-[#181A23] flex items-center justify-between gap-2 ${
-                editMode ? 'ring-2 ring-emerald-500/70' : ''
+                editMode ? 'ring-2 ring-emerald-500/70 cursor-pointer' : ''
               }`}
             >
               <div className="min-w-0">
@@ -637,11 +658,12 @@ export default function Profile() {
             <div
               role="button"
               tabIndex={0}
-              onClick={toggleTheme}
+              onClick={(e) => (editMode ? openSectionEditor('theme', e) : toggleTheme())}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  toggleTheme();
+                  if (editMode) openSectionEditor('theme', e);
+                  else toggleTheme();
                 }
               }}
               className={`group relative rounded-[20px] sm:rounded-[22px] px-4 py-4 bg-[#63656B] hover:bg-[#56585F] dark:bg-[#EBEBED] dark:hover:bg-white text-white dark:text-[#111215] transition flex flex-col justify-between min-h-[100px] text-left cursor-pointer ${
@@ -660,6 +682,9 @@ export default function Profile() {
             {/* Simulations Tile */}
             <Link
               to={bentoPrefs.simLink || '/history'}
+              onClick={(e) => {
+                if (editMode) openSectionEditor('simulations', e);
+              }}
               className={`group relative rounded-[20px] sm:rounded-[22px] px-4 py-3.5 bg-[#EAEAECE6] hover:bg-[#E1E1E6] dark:bg-[#181A23] dark:hover:bg-[#1E212B] transition flex-1 flex flex-col justify-between min-h-[95px] ${
                 editMode ? 'ring-2 ring-emerald-500/70' : ''
               }`}
@@ -685,6 +710,9 @@ export default function Profile() {
             {/* Analytics Tile */}
             <Link
               to={bentoPrefs.analyticsLink || '/analytics'}
+              onClick={(e) => {
+                if (editMode) openSectionEditor('analytics', e);
+              }}
               className={`group relative rounded-[20px] sm:rounded-[22px] px-4 py-3 bg-[#EAEAECE6] hover:bg-[#E1E1E6] dark:bg-[#181A23] dark:hover:bg-[#1E212B] transition flex items-center justify-between gap-2 ${
                 editMode ? 'ring-2 ring-emerald-500/70' : ''
               }`}
@@ -709,6 +737,9 @@ export default function Profile() {
           {/* 4. BOTTOM LEFT: ENROLLED COURSES (4 cols) */}
           <Link
             to="/courses"
+            onClick={(e) => {
+              if (editMode) openSectionEditor('courses', e);
+            }}
             className={`group md:col-span-4 rounded-[22px] sm:rounded-[24px] p-5 bg-[#EAEAECE6] hover:bg-[#E1E1E6] dark:bg-[#181A23] dark:hover:bg-[#1E212B] transition flex flex-col justify-between min-h-[180px] ${
               editMode ? 'ring-2 ring-emerald-500/70' : ''
             }`}
@@ -766,6 +797,9 @@ export default function Profile() {
           {/* 5. BOTTOM MIDDLE: STANDING & STUDY TARGET (4 cols) */}
           <Link
             to="/dashboard"
+            onClick={(e) => {
+              if (editMode) openSectionEditor('standing', e);
+            }}
             className={`group md:col-span-4 rounded-[22px] sm:rounded-[24px] p-5 bg-[#EAEAECE6] hover:bg-[#E1E1E6] dark:bg-[#181A23] dark:hover:bg-[#1E212B] transition flex flex-col justify-between min-h-[180px] ${
               editMode ? 'ring-2 ring-emerald-500/70' : ''
             }`}
