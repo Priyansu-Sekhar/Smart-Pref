@@ -85,11 +85,11 @@ export function classifyScore(score) {
   if (score >= 50) {
     return {
       predicted_grade: 'C',
-      performance_level: 'Average',
+      performance_level: 'Fair',
       advice: 'Focus more on studies. Reduce stress and improve sleep.',
     };
   }
-  if (score >= 35) {
+  if (score >= 37) {
     return {
       predicted_grade: 'D',
       performance_level: 'Below Average',
@@ -109,7 +109,7 @@ export function computeGradeProbabilities(score, std = 4.2) {
   const cdf70 = normalCdf(70, score, std);
   const cdf60 = normalCdf(60, score, std);
   const cdf50 = normalCdf(50, score, std);
-  const cdf35 = normalCdf(35, score, std);
+  const cdf37 = normalCdf(37, score, std);
 
   const raw = {
     O: Math.max(0, (1 - cdf90) * 100),
@@ -117,8 +117,8 @@ export function computeGradeProbabilities(score, std = 4.2) {
     A: Math.max(0, (cdf80 - cdf70) * 100),
     B: Math.max(0, (cdf70 - cdf60) * 100),
     C: Math.max(0, (cdf60 - cdf50) * 100),
-    D: Math.max(0, (cdf50 - cdf35) * 100),
-    F: Math.max(0, cdf35 * 100),
+    D: Math.max(0, (cdf50 - cdf37) * 100),
+    F: Math.max(0, cdf37 * 100),
   };
 
   const rounded = {};
@@ -153,7 +153,7 @@ function isZeroPerformanceProfile(input) {
 function isSevereFailProfile(input) {
   return (
     input.study_hours === 0 &&
-    input.sleep_hours === 0 &&
+    input.sleep_hours <= 3 &&
     input.attendance_rate === 0 &&
     input.stress_level >= 8 &&
     input.stress_level <= 10 &&
@@ -168,20 +168,22 @@ function calibrateFallbackScore(rawScore, input) {
 
   let penalty = 0;
   if (input.attendance_rate < 40) {
-    penalty += (40 - input.attendance_rate) * 0.55;
+    penalty += (40 - input.attendance_rate) * 0.6;
   }
   if (input.study_hours < 0.5) {
     penalty += ((0.5 - input.study_hours) / 0.5) * 6.0;
   }
-  if (input.sleep_hours < 4.0) {
-    penalty += (4.0 - input.sleep_hours) * 1.5;
+  if (input.sleep_hours < 5.0) {
+    penalty += (5.0 - input.sleep_hours) * 2.0;
+  } else if (input.sleep_hours > 10.0) {
+    penalty += (input.sleep_hours - 10.0) * 1.5;
   }
-  if (input.study_hours <= 0.5 && input.attendance_rate < 50 && input.stress_level >= 8) {
-    penalty += (input.stress_level - 7) * 2.0;
+  if (input.study_hours <= 1.0 && input.attendance_rate < 50 && input.stress_level >= 8) {
+    penalty += (input.stress_level - 7) * 2.5;
   }
 
   let calibrated = Math.round(clamp(rawScore - penalty, 0, 98.5) * 10) / 10;
-  if (isSevereFailProfile(input) && calibrated >= 35) {
+  if (isSevereFailProfile(input) && calibrated >= 37) {
     calibrated = 15;
   }
   return calibrated;

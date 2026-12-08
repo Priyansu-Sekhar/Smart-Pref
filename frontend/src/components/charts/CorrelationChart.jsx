@@ -69,10 +69,11 @@ export default function CorrelationChart({ modelAnalytics = MODEL_ANALYTICS_FALL
     setHasEditedTester(true);
     setSimInputs((prev) => {
       const next = { ...prev, [key]: val };
-      if (key === 'study_hours' && next.study_hours + next.sleep_hours > 24) {
-        next.sleep_hours = Math.max(0, Number((24 - next.study_hours).toFixed(1)));
-      } else if (key === 'sleep_hours' && next.study_hours + next.sleep_hours > 24) {
-        next.study_hours = Math.max(0, Number((24 - next.sleep_hours).toFixed(1)));
+      const MAX_STUDY_PLUS_SLEEP = 20;
+      if (key === 'study_hours' && next.study_hours + next.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        next.sleep_hours = Math.max(3, Number((MAX_STUDY_PLUS_SLEEP - next.study_hours).toFixed(1)));
+      } else if (key === 'sleep_hours' && next.study_hours + next.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        next.study_hours = Math.max(0, Number((MAX_STUDY_PLUS_SLEEP - next.sleep_hours).toFixed(1)));
       }
       return next;
     });

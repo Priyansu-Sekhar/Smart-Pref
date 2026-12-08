@@ -77,8 +77,8 @@ def test_health_and_info():
 
 
 def test_predictions_and_bounds():
-    assert _classify_score(34.99)[0] == "F"
-    assert _classify_score(35.0)[0] == "D"
+    assert _classify_score(36.99)[0] == "F"
+    assert _classify_score(37.0)[0] == "D"
 
     zero_profile = predict(
         StudentInput(
@@ -99,44 +99,30 @@ def test_predictions_and_bounds():
         severe_fail_profile = predict(
             StudentInput(
                 study_hours=0,
-                sleep_hours=0,
+                sleep_hours=3,
                 attendance_rate=0,
                 stress_level=stress_val,
-                parent_education=1,
+                parent_education=2,
                 extracurricular=0,
                 age=20,
             )
         )
-        assert severe_fail_profile.predicted_score < 35.0
+        assert severe_fail_profile.predicted_score < 37.0
         assert severe_fail_profile.predicted_grade == "F"
         assert severe_fail_profile.grade_probabilities["F"] == 100.0
 
-    ui_fail_profile = predict(
-        StudentInput(
-            study_hours=0,
-            sleep_hours=2,
-            attendance_rate=0,
-            stress_level=10,
-            parent_education=0,
-            extracurricular=0,
-            age=20,
-        )
-    )
-    assert ui_fail_profile.predicted_score < 35.0
-    assert ui_fail_profile.predicted_grade == "F"
-
-    high_risk_profile = StudentInput(
-        study_hours=0,
-        sleep_hours=4,
+    borderline_d_profile = StudentInput(
+        study_hours=1.5,
+        sleep_hours=4.5,
         attendance_rate=50,
-        stress_level=8,
-        parent_education=1,
+        stress_level=9,
+        parent_education=0,
         extracurricular=0,
-        age=20,
+        age=22,
     )
-    high_risk_prediction = predict(high_risk_profile)
-    assert high_risk_prediction.predicted_score >= 35
-    assert high_risk_prediction.predicted_grade == "D"
+    borderline_d_prediction = predict(borderline_d_profile)
+    assert 37.0 <= borderline_d_prediction.predicted_score < 50.0
+    assert borderline_d_prediction.predicted_grade == "D"
 
     cases = [
         ("Topper", dict(study_hours=12.0, sleep_hours=8.0, attendance_rate=98.0, stress_level=1, parent_education=3, extracurricular=1, age=20)),

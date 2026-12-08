@@ -349,7 +349,7 @@ class PredictionOutput(BaseModel):
 
 
 def _classify_score(score: float) -> tuple[str, str, str]:
-    """Map numeric score [0, 100] to 7-grade university scale, standing label, and guidance."""
+    """Map numeric score [0, 100] to the 7-grade BPUT university scale, standing label, and guidance."""
     if score >= 90:
         return "O", "Outstanding", "Outstanding performance! Keep leading with top honors."
     if score >= 80:
@@ -359,8 +359,8 @@ def _classify_score(score: float) -> tuple[str, str, str]:
     if score >= 60:
         return "B", "Good", "You're doing well! Try to increase study hours slightly."
     if score >= 50:
-        return "C", "Average", "Focus more on studies. Reduce stress and improve sleep."
-    if score >= 35:
+        return "C", "Fair", "Focus more on studies. Reduce stress and improve sleep."
+    if score >= 37:
         return "D", "Below Average", "Needs improvement. Increase study hours and attend more classes."
     return "F", "At Risk", "Urgent attention needed! Seek academic help immediately."
 
@@ -378,7 +378,7 @@ def _is_zero_performance_profile(student: StudentInput) -> bool:
 def _is_severe_fail_profile(student: StudentInput) -> bool:
     return (
         student.study_hours == 0
-        and student.sleep_hours == 0
+        and student.sleep_hours <= 3
         and student.attendance_rate == 0
         and 8 <= student.stress_level <= 10
         and student.extracurricular == 0
@@ -386,19 +386,21 @@ def _is_severe_fail_profile(student: StudentInput) -> bool:
 
 
 def _calibrate_predicted_score(raw_score: float, student: StudentInput) -> float:
-    """Apply smooth out-of-distribution penalties when inputs fall below the training floor."""
+    """Apply smooth human-doable deficiency & burnout penalties when inputs fall outside healthy bounds."""
     if _is_zero_performance_profile(student):
         return 0.0
 
     penalty = 0.0
     if student.attendance_rate < 40.0:
-        penalty += (40.0 - student.attendance_rate) * 0.55
+        penalty += (40.0 - student.attendance_rate) * 0.60
     if student.study_hours < 0.5:
         penalty += ((0.5 - student.study_hours) / 0.5) * 6.0
-    if student.sleep_hours < 4.0:
-        penalty += (4.0 - student.sleep_hours) * 1.5
-    if student.study_hours <= 0.5 and student.attendance_rate < 50.0 and student.stress_level >= 8:
-        penalty += (student.stress_level - 7) * 2.0
+    if student.sleep_hours < 5.0:
+        penalty += (5.0 - student.sleep_hours) * 2.0
+    elif student.sleep_hours > 10.0:
+        penalty += (student.sleep_hours - 10.0) * 1.5
+    if student.study_hours <= 1.0 and student.attendance_rate < 50.0 and student.stress_level >= 8:
+        penalty += (student.stress_level - 7) * 2.5
 
     return round(max(0.0, min(100.0, raw_score - penalty)), 2)
 
@@ -408,7 +410,7 @@ def _normal_cdf(x: float, mean: float, std: float) -> float:
 
 
 def _compute_ensemble_grade_probabilities(input_values: np.ndarray, mean_score: float) -> dict[str, float]:
-    """Derive 7-grade probabilities directly from the RandomForest ensemble spread."""
+    """Derive 7-grade BPUT probabilities directly from the RandomForest ensemble spread."""
     if hasattr(reg_model, "estimators_") and reg_model.estimators_:
         tree_preds = [float(tree.predict(input_values)[0]) for tree in reg_model.estimators_]
         std = max(3.5, float(np.std(tree_preds)))
@@ -420,7 +422,7 @@ def _compute_ensemble_grade_probabilities(input_values: np.ndarray, mean_score: 
     cdf_70 = _normal_cdf(70.0, mean_score, std)
     cdf_60 = _normal_cdf(60.0, mean_score, std)
     cdf_50 = _normal_cdf(50.0, mean_score, std)
-    cdf_35 = _normal_cdf(35.0, mean_score, std)
+    cdf_37 = _normal_cdf(37.0, mean_score, std)
 
     raw_probs = {
         "O": max(0.0, (1.0 - cdf_90) * 100.0),
@@ -428,8 +430,8 @@ def _compute_ensemble_grade_probabilities(input_values: np.ndarray, mean_score: 
         "A": max(0.0, (cdf_80 - cdf_70) * 100.0),
         "B": max(0.0, (cdf_70 - cdf_60) * 100.0),
         "C": max(0.0, (cdf_60 - cdf_50) * 100.0),
-        "D": max(0.0, (cdf_50 - cdf_35) * 100.0),
-        "F": max(0.0, cdf_35 * 100.0),
+        "D": max(0.0, (cdf_50 - cdf_37) * 100.0),
+        "F": max(0.0, cdf_37 * 100.0),
     }
 
     rounded = {g: round(raw_probs[g], 1) for g in GRADE_LABELS}
@@ -628,7 +630,7 @@ def predict(student: StudentInput):
         else:
             raw_score = float(reg_model.predict(input_df)[0])
             predicted_score = _calibrate_predicted_score(raw_score, student)
-            if _is_severe_fail_profile(student) and predicted_score >= 35.0:
+            if _is_severe_fail_profile(student) and predicted_score >= 37.0:
                 predicted_score = 15.0
 
         predicted_grade, performance_level, advice = _classify_score(predicted_score)

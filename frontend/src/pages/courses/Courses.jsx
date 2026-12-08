@@ -114,10 +114,19 @@ export default function Courses() {
   };
 
   const handleInputChange = (field, val) => {
-    setForm((prev) => ({
-      ...prev,
-      inputs: { ...prev.inputs, [field]: val },
-    }));
+    setForm((prev) => {
+      const nextInputs = { ...prev.inputs, [field]: val };
+      const MAX_STUDY_PLUS_SLEEP = 20;
+      if (field === 'study_hours' && nextInputs.study_hours + nextInputs.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        nextInputs.sleep_hours = Math.max(3, Number((MAX_STUDY_PLUS_SLEEP - nextInputs.study_hours).toFixed(1)));
+      } else if (field === 'sleep_hours' && nextInputs.study_hours + nextInputs.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        nextInputs.study_hours = Math.max(0, Number((MAX_STUDY_PLUS_SLEEP - nextInputs.sleep_hours).toFixed(1)));
+      }
+      return {
+        ...prev,
+        inputs: nextInputs,
+      };
+    });
   };
 
   const handleSaveCourse = async (e) => {
@@ -463,7 +472,7 @@ export default function Courses() {
               <input
                 type="range"
                 min="0"
-                max="16"
+                max="14"
                 step="0.5"
                 value={form.inputs.study_hours}
                 onChange={(e) => handleInputChange('study_hours', parseFloat(e.target.value))}

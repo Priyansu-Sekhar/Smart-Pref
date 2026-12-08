@@ -78,10 +78,11 @@ export default function Predict() {
   const handleChange = (field, val) => {
     setInputs((prev) => {
       const next = { ...prev, [field]: val };
-      if (field === 'study_hours' && next.study_hours + next.sleep_hours > 24) {
-        next.sleep_hours = Math.max(0, Number((24 - next.study_hours).toFixed(1)));
-      } else if (field === 'sleep_hours' && next.study_hours + next.sleep_hours > 24) {
-        next.study_hours = Math.max(0, Number((24 - next.sleep_hours).toFixed(1)));
+      const MAX_STUDY_PLUS_SLEEP = 20;
+      if (field === 'study_hours' && next.study_hours + next.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        next.sleep_hours = Math.max(3, Number((MAX_STUDY_PLUS_SLEEP - next.study_hours).toFixed(1)));
+      } else if (field === 'sleep_hours' && next.study_hours + next.sleep_hours > MAX_STUDY_PLUS_SLEEP) {
+        next.study_hours = Math.max(0, Number((MAX_STUDY_PLUS_SLEEP - next.sleep_hours).toFixed(1)));
       }
       return next;
     });
@@ -128,7 +129,8 @@ export default function Predict() {
   };
 
   const stressInfo = getStressEmoji(inputs.stress_level);
-  const exceedsDayHours = inputs.study_hours + inputs.sleep_hours > 24;
+  const exceedsDayHours = inputs.study_hours + inputs.sleep_hours > 20;
+  const routineBufferHours = Math.max(0, Number((24 - inputs.study_hours - inputs.sleep_hours).toFixed(1)));
 
   const topConfidence =
     result?.grade_probabilities && result?.predicted_grade
@@ -183,7 +185,7 @@ export default function Predict() {
             <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 text-xs font-medium flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
-                Study ({inputs.study_hours}h) + Sleep ({inputs.sleep_hours}h) exceeds 24 hours in a single day.
+                Study ({inputs.study_hours}h) + Sleep ({inputs.sleep_hours}h) leaves less than 4h/day for classes, meals, and rest.
               </span>
             </div>
           )}
@@ -201,7 +203,7 @@ export default function Predict() {
             <input
               type="range"
               min="0"
-              max="18"
+              max="14"
               step="0.5"
               value={inputs.study_hours}
               onChange={(e) => handleChange('study_hours', parseFloat(e.target.value))}
@@ -209,8 +211,8 @@ export default function Predict() {
             />
             <div className="flex justify-between text-[10px] text-gray-400">
               <span>0 hrs</span>
-              <span>Average daily study outside class</span>
-              <span>18 hrs</span>
+              <span>Daily study outside class</span>
+              <span>14 hrs</span>
             </div>
           </div>
 
@@ -226,17 +228,17 @@ export default function Predict() {
             </div>
             <input
               type="range"
-              min="0"
-              max="14"
+              min="3"
+              max="12"
               step="0.5"
               value={inputs.sleep_hours}
               onChange={(e) => handleChange('sleep_hours', parseFloat(e.target.value))}
               className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-gray-400">
-              <span>0 hrs</span>
-              <span>Restorative sleep time</span>
-              <span>14 hrs</span>
+              <span>3 hrs</span>
+              <span>Restorative sleep (7–9h optimal · {routineBufferHours}h left for classes/meals)</span>
+              <span>12 hrs</span>
             </div>
           </div>
 
